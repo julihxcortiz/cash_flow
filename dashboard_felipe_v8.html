@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Personal — Felipe</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+:root{
+  --bg:#0f0f0f;--bg2:#161616;--bg3:#1e1e1e;--bg4:#252525;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0ede8;--text2:#9a9590;--text3:#5a5650;
+  --green:#4ade80;--green-bg:rgba(74,222,128,0.08);
+  --amber:#fbbf24;--amber-bg:rgba(251,191,36,0.08);
+  --red:#f87171;--red-bg:rgba(248,113,113,0.08);
+  --blue:#60a5fa;--blue-bg:rgba(96,165,250,0.08);
+  --purple:#c084fc;--purple-bg:rgba(192,132,252,0.08);
+  --accent:#e8e0d4;--radius:12px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:14px;line-height:1.5;min-height:100vh;}
+.app{max-width:960px;margin:0 auto;padding:24px 20px;}
+
+/* HEADER */
+.header{margin-bottom:20px;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;}
+.header h1{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;letter-spacing:-0.5px;}
+.header h1 em{font-style:italic;color:var(--text2);}
+.date-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:var(--bg3);padding:4px 10px;border-radius:20px;border:0.5px solid var(--border);}
+.header-actions{display:flex;gap:8px;align-items:center;margin-top:8px;}
+
+/* SEMAFORO */
+.semaforo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.sem-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:border-color 0.2s;}
+.sem-card:hover{border-color:var(--border2);}
+.sem-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.sem-value{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;}
+.sem-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.sem-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+.green{color:var(--green);}.green-dot{background:var(--green);}
+.amber-c{color:var(--amber);}.amber-dot{background:var(--amber);}
+.red-c{color:var(--red);}.red-dot{background:var(--red);}
+.blue-c{color:var(--blue);}.blue-dot{background:var(--blue);}
+.purple-c{color:var(--purple);}.purple-dot{background:var(--purple);}
+
+/* TABS */
+.tabs{display:flex;gap:2px;margin-bottom:18px;background:var(--bg2);padding:4px;border-radius:var(--radius);border:0.5px solid var(--border);}
+.tab{flex:1;padding:8px 10px;border:none;background:none;color:var(--text2);font-family:'Instrument Sans',sans-serif;font-size:13px;cursor:pointer;border-radius:var(--radius-sm);transition:all 0.2s;}
+.tab.active{background:var(--bg4);color:var(--text);font-weight:500;}
+.tab:hover:not(.active){color:var(--text);}
+.panel{display:none;}.panel.active{display:block;}
+
+/* CARDS */
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;}
+.card-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;}
+.card-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:11px;color:var(--text3);}
+.field input,.field select,.field textarea{background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:13px;padding:7px 10px;outline:none;transition:border-color 0.2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(255,255,255,0.3);}
+.field textarea{resize:vertical;min-height:58px;}
+.field select option{background:var(--bg3);}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;}
+.btn:hover{background:var(--bg4);border-color:rgba(255,255,255,0.25);}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--accent);color:#0f0f0f;border-color:transparent;font-weight:500;}
+.btn-primary:hover{background:#d4ccc0;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn-danger{border-color:rgba(248,113,113,0.3);color:var(--red);}
+.btn-danger:hover{background:var(--red-bg);}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;gap:10px;}
+.toggle{position:relative;width:36px;height:20px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--bg4);border-radius:20px;border:0.5px solid var(--border2);cursor:pointer;transition:0.2s;}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:50%;transform:translateY(-50%);background:var(--text3);border-radius:50%;transition:0.2s;}
+.toggle input:checked+.toggle-slider{background:var(--green-bg);border-color:var(--green);}
+.toggle input:checked+.toggle-slider:before{background:var(--green);transform:translateY(-50%) translateX(16px);}
+.toggle-label{font-size:13px;color:var(--text2);}
+
+/* ENTRIES */
+.entry-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:300px;overflow-y:auto;}
+.entry-item{display:flex;justify-content:space-between;align-items:flex-start;background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px;border:0.5px solid var(--border);gap:8px;}
+.entry-left{display:flex;flex-direction:column;gap:2px;flex:1;}
+.entry-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);}
+.entry-val{font-size:13px;color:var(--text);}
+
+/* PROGRESS */
+.progress-wrap{margin:6px 0;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px;}
+.progress-bar{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.4s;}
+.chart-wrap{position:relative;height:180px;margin-top:8px;}
+
+/* TODOS */
+.todo-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--border);}
+.todo-item:last-child{border-bottom:none;}
+.todo-check{width:16px;height:16px;border-radius:4px;border:0.5px solid var(--border2);background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.todo-check.done{background:var(--green-bg);border-color:var(--green);}
+.todo-check.done::after{content:'✓';font-size:10px;color:var(--green);}
+.todo-text{flex:1;font-size:13px;}
+.todo-text.done-text{text-decoration:line-through;color:var(--text3);}
+.todo-tag{font-size:10px;padding:2px 7px;border-radius:10px;border:0.5px solid var(--border2);color:var(--text3);white-space:nowrap;}
+.tag-examen{background:rgba(248,113,113,0.1);color:var(--red);border-color:rgba(248,113,113,0.2);}
+.tag-entrega{background:rgba(251,191,36,0.1);color:var(--amber);border-color:rgba(251,191,36,0.2);}
+.tag-estudio{background:rgba(96,165,250,0.1);color:var(--blue);border-color:rgba(96,165,250,0.2);}
+
+/* FINANZAS */
+.fin-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:13px;}
+.fin-row:last-child{border-bottom:none;}
+.fin-name{color:var(--text2);}
+.fin-amount{font-family:'DM Mono',monospace;font-size:13px;}
+.fin-amount.positive{color:var(--green);}
+.fin-amount.negative{color:var(--red);}
+.cat-edit-row{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.cat-edit-row:last-child{border-bottom:none;}
+.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.sum-box{background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px;text-align:center;border:0.5px solid var(--border);}
+.sum-box .val{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;}
+.sum-box .lbl{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* EMOCIONAL */
+.emo-scale{display:flex;gap:6px;margin-top:6px;}
+.emo-btn{flex:1;padding:8px 4px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;text-align:center;transition:all 0.15s;line-height:1.4;}
+.emo-btn:hover{background:var(--bg4);}
+.emo-btn.sel{background:var(--bg4);color:var(--text);border-color:rgba(255,255,255,0.3);}
+.emo-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg3);color:var(--text2);transition:all 0.15s;margin:3px;}
+.emo-tag:hover{color:var(--text);}
+.emo-tag.sel{background:var(--bg4);color:var(--text);border-color:rgba(255,255,255,0.25);}
+
+/* SALUD */
+.med-card{background:var(--bg3);border-radius:var(--radius-sm);padding:12px 14px;border:0.5px solid var(--border);margin-bottom:8px;}
+.cita-item{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:0.5px solid var(--border);}
+.cita-item:last-child{border-bottom:none;}
+.corr-box{background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px;border:0.5px solid var(--border);margin-bottom:8px;font-size:13px;}
+.corr-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+
+/* CALENDARIOS */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px;}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.cal-day-name{font-size:9px;color:var(--text3);text-align:center;padding:2px 0;}
+.cal-day{width:100%;aspect-ratio:1;border-radius:4px;border:none;cursor:pointer;font-size:10px;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.cal-day:hover{filter:brightness(1.2);}
+.cal-day.empty{background:transparent;cursor:default;}
+.cal-day.grey{background:var(--bg4);color:var(--text3);}
+.cal-day.green{background:rgba(74,222,128,0.25);color:var(--green);border:0.5px solid rgba(74,222,128,0.4);}
+.cal-day.red{background:rgba(248,113,113,0.2);color:var(--red);border:0.5px solid rgba(248,113,113,0.3);}
+.cal-day.future{background:var(--bg3);color:var(--text3);cursor:default;opacity:0.4;}
+.cal-day.today{outline:1.5px solid var(--accent);outline-offset:1px;}
+.cal-adherencia{font-size:11px;color:var(--text3);margin-top:8px;}
+.cal-adherencia strong{color:var(--text2);}
+
+/* NOTA RAPIDA */
+.nota-rapida{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:18px;display:flex;gap:10px;align-items:center;}
+.nota-rapida textarea{flex:1;background:transparent;border:none;color:var(--text2);font-family:'Instrument Sans',sans-serif;font-size:13px;resize:none;outline:none;height:28px;}
+.nota-rapida textarea::placeholder{color:var(--text3);}
+
+/* EXPORT */
+.export-wrap{position:relative;display:inline-block;}
+.export-menu{display:none;position:absolute;right:0;top:100%;margin-top:4px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-sm);min-width:180px;z-index:50;overflow:hidden;}
+.export-menu.open{display:block;}
+.export-item{padding:10px 14px;font-size:13px;cursor:pointer;color:var(--text2);transition:background 0.15s;}
+.export-item:hover{background:var(--bg3);color:var(--text);}
+
+/* ASIGNATURAS */
+.asig-item{background:var(--bg3);border-radius:var(--radius-sm);padding:10px 14px;border:0.5px solid var(--border);margin-bottom:6px;}
+.asig-header{display:flex;justify-content:space-between;align-items:center;}
+.asig-name{font-size:13px;font-weight:500;}
+.nota-green{color:var(--green);}
+.nota-amber{color:var(--amber);}
+.nota-red{color:var(--red);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:20px;width:420px;max-width:94vw;max-height:90vh;overflow-y:auto;}
+.modal h3{font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;margin-bottom:16px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+
+/* TOAST */
+.save-toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:0.5px solid var(--green);color:var(--green);padding:8px 16px;border-radius:var(--radius-sm);font-size:12px;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:200;}
+.save-toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="header-top">
+    <h1>Felipe <em>/ sistema personal</em></h1>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+      <span class="date-badge" id="today-date"></span>
+      <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.06em;">Always the hard way ⚙️</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="field" style="flex-direction:row;align-items:center;gap:8px;margin-bottom:0;">
+      <label style="font-size:11px;color:var(--text3);white-space:nowrap;">📅 Fecha de registro</label>
+      <input type="date" id="fecha-registro" style="background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:5px 9px;outline:none;">
+    </div>
+    <div class="export-wrap">
+      <button class="btn btn-sm" onclick="toggleExportMenu()">↓ Exportar</button>
+      <div class="export-menu" id="export-menu">
+        <div class="export-item" onclick="exportJSON()">📦 JSON — backup completo</div>
+        <div class="export-item" onclick="exportCSV()">📊 CSV — para análisis</div>
+      </div>
+    </div>
+    <label class="btn btn-sm" style="cursor:pointer;">↑ Importar <input type="file" accept=".json" onchange="importJSON(event)" style="display:none"></label>
+    <button class="btn btn-sm btn-danger" onclick="resetTotal()">⚠ Reset total</button>
+  </div>
+</div>
+
+<!-- NOTA RAPIDA -->
+<div class="nota-rapida">
+  <span style="font-size:11px;color:var(--text3);white-space:nowrap;">📝 Nota rápida</span>
+  <textarea id="nota-input" placeholder="Algo del día que quieras recordar..."></textarea>
+  <button class="btn btn-sm" onclick="saveNota()">Guardar</button>
+</div>
+
+<!-- SEMAFORO -->
+<div class="semaforo">
+  <div class="sem-card" onclick="showTab('fisico')">
+    <div class="sem-label">Físico</div>
+    <div class="sem-value" id="sem-fisico">—</div>
+    <div class="sem-sub" id="sem-fisico-sub">Sin datos</div>
+  </div>
+  <div class="sem-card" onclick="showTab('academia')">
+    <div class="sem-label">Academia</div>
+    <div class="sem-value" id="sem-academia">—</div>
+    <div class="sem-sub" id="sem-academia-sub">Sin datos</div>
+  </div>
+  <div class="sem-card" onclick="showTab('finanzas')">
+    <div class="sem-label">Finanzas</div>
+    <div class="sem-value" id="sem-finanzas">—</div>
+    <div class="sem-sub" id="sem-finanzas-sub">Sin datos</div>
+  </div>
+  <div class="sem-card" onclick="showTab('emocional')">
+    <div class="sem-label">Emocional & Salud</div>
+    <div class="sem-value" id="sem-emocional">—</div>
+    <div class="sem-sub" id="sem-emocional-sub">Sin datos</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('fisico')">💪 Físico</button>
+  <button class="tab" onclick="showTab('academia')">📚 Academia</button>
+  <button class="tab" onclick="showTab('finanzas')">💰 Finanzas</button>
+  <button class="tab" onclick="showTab('emocional')">🧠 Emocional & Salud</button>
+</div>
+
+<!-- ===== FISICO ===== -->
+<div class="panel active" id="panel-fisico">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+    <button class="btn btn-sm btn-danger" onclick="resetSeccion('fisico')">↺ Resetear sección</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Registrar hoy</div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Peso (kg)</label><input type="number" id="f-peso" placeholder="78.0" step="0.1"></div>
+      <div class="field"><label>Horas de sueño</label><input type="number" id="f-sueno" placeholder="7.5" step="0.5" min="0" max="12"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Cintura (cm)</label><input type="number" id="f-cintura" placeholder="85" step="0.5"></div>
+      <div class="field"><label>Pecho (cm)</label><input type="number" id="f-pecho" placeholder="100" step="0.5"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field">
+        <label>¿Fuiste al gym?</label>
+        <div class="toggle-row" style="margin-top:6px;">
+          <label class="toggle"><input type="checkbox" id="f-gym"><span class="toggle-slider"></span></label>
+          <span class="toggle-label" id="gym-label">No</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>¿Tomaste alcohol?</label>
+        <div class="toggle-row" style="margin-top:6px;">
+          <label class="toggle"><input type="checkbox" id="f-alcohol"><span class="toggle-slider"></span></label>
+          <span class="toggle-label" id="alcohol-label">No</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-grid-3" style="margin-bottom:12px;">
+      <div class="field"><label>Desayuno</label><textarea id="f-desayuno" placeholder="Huevos, avena..."></textarea></div>
+      <div class="field"><label>Almuerzo</label><textarea id="f-almuerzo" placeholder="Lo que empacaron..."></textarea></div>
+      <div class="field"><label>Cena</label><textarea id="f-cena" placeholder="Papas + pechuga..."></textarea></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveFisico()">Guardar registro</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Peso → meta 74 kg</span>
+      <span id="peso-actual-badge" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);">—</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>78 kg (inicio)</span><span>74 kg (meta)</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="peso-progress" style="width:0%;background:var(--green);"></div></div>
+    </div>
+    <div class="chart-wrap"><canvas id="pesoChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Medidas corporales (cintura y pecho)</div>
+    <div class="chart-wrap"><canvas id="medidasChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Calendario gym — mes actual</span>
+      <span id="gym-streak" style="font-size:12px;color:var(--text3);"></span>
+    </div>
+    <div id="gym-calendar"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Historial</span>
+    </div>
+    <div class="entry-list" id="fisico-list"></div>
+  </div>
+</div>
+
+<!-- ===== ACADEMIA ===== -->
+<div class="panel" id="panel-academia">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+    <button class="btn btn-sm btn-danger" onclick="resetSeccion('academia')">↺ Resetear sección</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Registrar sesión</div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Horas estudiadas</label><input type="number" id="a-horas" placeholder="2.5" step="0.5" min="0"></div>
+      <div class="field"><label>Calidad (1–5)</label><input type="number" id="a-calidad" placeholder="4" min="1" max="5"></div>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Notas de sesión</label>
+      <textarea id="a-notas" placeholder="Qué estudié, qué entendí, qué quedó pendiente..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveAcademia()">Guardar sesión</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Asignaturas</span>
+      <button class="btn btn-sm" onclick="openAsigModal()">+ Agregar</button>
+    </div>
+    <div id="asig-list"></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:var(--text3);">Promedio ponderado</span>
+      <span id="promedio-ponderado" style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--accent);">—</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Pendientes</span>
+      <button class="btn btn-sm" onclick="openTodoModal()">+ Agregar</button>
+    </div>
+    <div id="todo-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Horas de estudio — últimos 14 días</div>
+    <div class="chart-wrap"><canvas id="horasChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Historial de sesiones</div>
+    <div class="entry-list" id="academia-list"></div>
+  </div>
+</div>
+
+<!-- ===== FINANZAS ===== -->
+<div class="panel" id="panel-finanzas">
+  <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+    <span style="font-size:13px;color:var(--text2);">Mes:</span>
+    <select id="fin-mes-sel" onchange="renderFinanzas()" style="background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:5px 8px;outline:none;"></select>
+    <div style="display:flex;gap:6px;margin-left:auto;">
+      <button class="btn btn-sm btn-danger" onclick="resetSeccion('finanzas')">↺ Resetear sección</button>
+      <button class="btn btn-sm" onclick="cerrarMes()">Cerrar mes →</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Resumen del mes</div>
+    <div class="summary-grid" id="fin-summary"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Distribución de gastos</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Gastos fijos</div>
+        <div style="position:relative;height:200px;"><canvas id="donaFijosChart"></canvas></div>
+        <div id="dona-fijos-legend" style="margin-top:10px;"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Gastos variables</div>
+        <div style="position:relative;height:200px;"><canvas id="donaVarsChart"></canvas></div>
+        <div id="dona-vars-legend" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Balance mensual — últimos 6 meses</div>
+    <div class="chart-wrap"><canvas id="finChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Ingresos</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="cargarRecurrentes()" style="color:var(--green);border-color:rgba(74,222,128,0.3);">↻ Cargar recurrentes</button>
+        <button class="btn btn-sm" onclick="openIngresosModal()">+ Agregar</button>
+      </div>
+    </div>
+    <div id="ingresos-recurrentes-info" style="margin-bottom:8px;"></div>
+    <div id="ingresos-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Gastos fijos</span>
+      <button class="btn btn-sm" onclick="toggleEditFijos()">Editar</button>
+    </div>
+    <div id="fijos-view"></div>
+    <div id="fijos-edit" style="display:none;">
+      <div id="fijos-edit-list"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-sm" onclick="addFijoRow()">+ Categoría</button>
+        <button class="btn btn-sm btn-primary" onclick="saveFijos()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Gastos variables</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="toggleEditVarCats()">Categorías</button>
+        <button class="btn btn-sm" onclick="openVariableModal()">+ Agregar</button>
+      </div>
+    </div>
+    <div id="var-dia-sel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+    <div id="var-cats-edit" style="display:none;margin-bottom:10px;">
+      <div id="var-cats-list"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-sm" onclick="addVarCatRow()">+ Categoría</button>
+        <button class="btn btn-sm btn-primary" onclick="saveVarCats()">Guardar</button>
+      </div>
+    </div>
+    <div id="variables-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Deudas</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="openDeudaModal()">+ Pago</button>
+        <button class="btn btn-sm" onclick="openNuevaDeudaModal()">+ Nueva</button>
+      </div>
+    </div>
+    <div id="deudas-total"></div>
+    <div id="deudas-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Ahorro</span>
+      <button class="btn btn-sm" onclick="openAhorroModal()">Actualizar</button>
+    </div>
+    <div id="ahorro-view"></div>
+  </div>
+</div>
+
+<!-- ===== EMOCIONAL & SALUD ===== -->
+<div class="panel" id="panel-emocional">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+    <button class="btn btn-sm btn-danger" onclick="resetSeccion('emocional')">↺ Resetear sección</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Registrar hoy</div>
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Satisfacción del día</label>
+        <div class="emo-scale" id="sat-scale">
+          <div class="emo-btn" onclick="selScale('sat',1,this)">1<br><span style="font-size:9px;color:var(--text3)">Pésimo</span></div>
+          <div class="emo-btn" onclick="selScale('sat',2,this)">2</div>
+          <div class="emo-btn" onclick="selScale('sat',3,this)">3<br><span style="font-size:9px;color:var(--text3)">Ok</span></div>
+          <div class="emo-btn" onclick="selScale('sat',4,this)">4</div>
+          <div class="emo-btn" onclick="selScale('sat',5,this)">5<br><span style="font-size:9px;color:var(--text3)">Excelente</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Energía del día</label>
+        <div class="emo-scale" id="ene-scale">
+          <div class="emo-btn" onclick="selScale('ene',1,this)">1<br><span style="font-size:9px;color:var(--text3)">Agotado</span></div>
+          <div class="emo-btn" onclick="selScale('ene',2,this)">2</div>
+          <div class="emo-btn" onclick="selScale('ene',3,this)">3<br><span style="font-size:9px;color:var(--text3)">Normal</span></div>
+          <div class="emo-btn" onclick="selScale('ene',4,this)">4</div>
+          <div class="emo-btn" onclick="selScale('ene',5,this)">5<br><span style="font-size:9px;color:var(--text3)">Lleno</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Emoción(es) del día</label>
+      <div id="emo-tags-input" style="margin-top:6px;"></div>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>¿Por qué? ¿Qué caracterizó el día?</label>
+      <textarea id="e-porq" placeholder="Cómo te sentiste, qué pasó..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveEmocional()">Guardar registro</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Medicamentos</span>
+      <button class="btn btn-sm" onclick="openMedModal()">+ Agregar</button>
+    </div>
+    <div id="med-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Citas médicas</span>
+      <button class="btn btn-sm" onclick="openCitaModal()">+ Agregar</button>
+    </div>
+    <div id="citas-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Satisfacción y energía — últimos 14 días</div>
+    <div class="chart-wrap"><canvas id="emoChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Correlaciones automáticas</span>
+      <span style="font-size:11px;color:var(--text3);">Últimos 30 días</span>
+    </div>
+    <div id="correlaciones"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <span class="card-title" style="margin-bottom:0">Emociones configurables</span>
+      <button class="btn btn-sm" onclick="toggleEditEmociones()">Editar</button>
+    </div>
+    <div id="emo-config-view"></div>
+    <div id="emo-config-edit" style="display:none;">
+      <div id="emo-config-list"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-sm" onclick="addEmocionRow()">+ Emoción</button>
+        <button class="btn btn-sm btn-primary" onclick="saveEmociones()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Historial emocional</div>
+    <div class="entry-list" id="emocional-list"></div>
+  </div>
+</div>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-todo">
+  <div class="modal">
+    <h3>Nuevo pendiente</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Tarea</label><input type="text" id="todo-text-input" placeholder="Ej: Leer capítulo 3..."></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Tipo</label>
+        <select id="todo-tipo">
+          <option value="estudio">Estudio</option>
+          <option value="entrega">Entrega</option>
+          <option value="examen">Examen</option>
+        </select>
+      </div>
+      <div class="field"><label>Fecha límite</label><input type="date" id="todo-fecha"></div>
+    </div>
+    <div class="field"><label>Asignatura (opcional)</label>
+      <select id="todo-asig"><option value="">Sin asignatura</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-todo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveTodo()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-asig">
+  <div class="modal">
+    <h3 id="asig-modal-title">Asignatura</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Nombre</label><input type="text" id="asig-nombre" placeholder="Ej: Estadística Bayesiana"></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Créditos</label><input type="number" id="asig-creditos" placeholder="3" min="1" max="10"></div>
+      <div class="field"><label>Nota actual (0–5)</label><input type="number" id="asig-nota" placeholder="4.5" step="0.1" min="0" max="5"></div>
+    </div>
+    <input type="hidden" id="asig-edit-idx" value="-1">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-asig')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveAsig()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-ingreso">
+  <div class="modal">
+    <h3 id="ing-modal-title">Registrar ingreso</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Descripción</label><input type="text" id="ing-desc" placeholder="Ej: Sueldo, freelance..."></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Monto (COP)</label><input type="number" id="ing-monto" placeholder="0"></div>
+      <div class="field"><label>Fecha en que entra</label><input type="date" id="ing-fecha"></div>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>¿Es recurrente cada mes?</label>
+      <div class="toggle-row" style="margin-top:6px;">
+        <label class="toggle"><input type="checkbox" id="ing-recurrente"><span class="toggle-slider"></span></label>
+        <span class="toggle-label" id="ing-rec-label">No</span>
+      </div>
+      <span style="font-size:11px;color:var(--text3);margin-top:4px;display:block;">Aparece automáticamente cada mes. Podés editarlo cuando cambie.</span>
+    </div>
+    <input type="hidden" id="ing-edit-idx" value="-1">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-ingreso')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveIngreso()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-variable">
+  <div class="modal">
+    <h3>Gasto variable</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Descripción</label><input type="text" id="var-desc" placeholder="Ej: Almuerzo, transporte..."></div>
+    <div class="field" style="margin-bottom:10px;"><label>Categoría</label><select id="var-cat"></select></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Monto (COP)</label><input type="number" id="var-monto" placeholder="0"></div>
+      <div class="field"><label>Fecha en que sale</label><input type="date" id="var-fecha"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-variable')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveVariable()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-deuda">
+  <div class="modal">
+    <h3>Registrar pago</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Deuda</label><select id="deuda-sel"></select></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Monto pagado (COP)</label><input type="number" id="deuda-pago" placeholder="0"></div>
+      <div class="field"><label>Fecha del pago</label><input type="date" id="deuda-fecha"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-deuda')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDeudaPago()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-nueva-deuda">
+  <div class="modal">
+    <h3 id="nd-title">Nueva deuda</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Nombre</label><input type="text" id="nd-nombre" placeholder="Ej: Tarjeta Visa"></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Saldo inicial (COP)</label><input type="number" id="nd-inicial" placeholder="0"></div>
+      <div class="field"><label>Saldo actual (COP)</label><input type="number" id="nd-actual" placeholder="0"></div>
+    </div>
+    <div id="nd-pagos-list" style="margin-bottom:10px;"></div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>¿Afecta el balance mensual?</label>
+      <div class="toggle-row" style="margin-top:6px;">
+        <label class="toggle"><input type="checkbox" id="nd-balance" checked><span class="toggle-slider"></span></label>
+        <span class="toggle-label" id="nd-balance-label">Sí — resta del balance</span>
+      </div>
+      <span style="font-size:11px;color:var(--text3);margin-top:4px;display:block;">Desactivá si ya está en gastos fijos (ej: Icetex)</span>
+    </div>
+    <input type="hidden" id="nd-edit-idx" value="-1">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-nueva-deuda')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveNuevaDeuda()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-ahorro">
+  <div class="modal">
+    <h3>Ahorro</h3>
+    <div class="field"><label>Ahorro acumulado (COP)</label><input type="number" id="ahorro-actual" placeholder="0"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-ahorro')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveAhorro()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-med">
+  <div class="modal">
+    <h3 id="med-modal-title">Medicamento</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Nombre del medicamento</label><input type="text" id="med-nombre" placeholder="Ej: Sertralina"></div>
+    <div class="form-grid">
+      <div class="field"><label>Dosis</label><input type="text" id="med-dosis" placeholder="Ej: 50mg"></div>
+      <div class="field"><label>Frecuencia</label><input type="text" id="med-freq" placeholder="Ej: Cada día, mañana"></div>
+    </div>
+    <input type="hidden" id="med-edit-idx" value="-1">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-med')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMed()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cita">
+  <div class="modal">
+    <h3 id="cita-modal-title">Cita médica</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Especialidad / Médico</label><input type="text" id="cita-esp" placeholder="Ej: Psiquiatría, Dr. García"></div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field"><label>Fecha</label><input type="date" id="cita-fecha"></div>
+      <div class="field"><label>Hora</label><input type="time" id="cita-hora"></div>
+    </div>
+    <div class="field"><label>Notas</label><textarea id="cita-notas" placeholder="Motivo, recordatorios..."></textarea></div>
+    <input type="hidden" id="cita-edit-idx" value="-1">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-cita')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCita()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-toast" id="toast">✓ Guardado</div>
+
+<script>
+// ===== STORAGE =====
+const K={fisico:'fp_fisico',academia:'fp_academia',todos:'fp_todos',finanzas:'fp_finanzas',emocional:'fp_emocional',notas:'fp_notas'};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))||null;}catch{return null;}};
+const sv=(k,d)=>{localStorage.setItem(k,JSON.stringify(d));showToast();};
+const showToast=()=>{const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);};
+
+// ===== STATE =====
+let satVal=0,eneVal=0,selEmociones=[];
+
+// ===== INIT =====
+function initData(){
+  if(!ld(K.fisico)) sv(K.fisico,{entries:[],pesoInicio:78,pesoMeta:74});
+  if(!ld(K.academia)) sv(K.academia,{entries:[],asignaturas:[]});
+  if(!ld(K.todos)) sv(K.todos,[]);
+  if(!ld(K.finanzas)) sv(K.finanzas,{
+    ingresos:[],
+    fijos:[{nombre:'Arriendo',monto:0},{nombre:'Ahorro',monto:0},{nombre:'Telefonía',monto:0},{nombre:'Claude',monto:0},{nombre:'Deuda Davivienda',monto:0},{nombre:'Icetex',monto:0}],
+    variables:[],
+    varCats:['Alimentación','Transporte','Personal','Educación','Ahorro extra'],
+    deudas:[{nombre:'Davivienda',saldoInicial:0,saldoActual:0,pagos:[]},{nombre:'Icetex',saldoInicial:0,saldoActual:0,pagos:[]}],
+    ahorro:{meta:0,actual:0},
+    historico:[]
+  });
+  if(!ld(K.emocional)) sv(K.emocional,{entries:[],emociones:['Alegría','Tristeza','Ansiedad','Enojo','Calma','Motivación','Frustración','Gratitud'],medicamentos:[],citas:[]});
+  if(!ld(K.notas)) sv(K.notas,[]);
+}
+
+// ===== DATE =====
+const fmtDate=d=>{const[y,m,day]=d.split('-');return new Date(parseInt(y),parseInt(m)-1,parseInt(day)).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'2-digit'});};
+const todayStr=()=>new Date().toISOString().split('T')[0];
+const registroStr=()=>{const v=document.getElementById('fecha-registro')?.value;return v||todayStr();};
+const fmtCOP=n=>'$'+Math.round(n).toLocaleString('es-CO');
+
+// ===== TABS =====
+function showTab(id){
+  const ids=['fisico','academia','finanzas','emocional'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='fisico') renderFisico();
+  if(id==='academia') renderAcademia();
+  if(id==='finanzas'){initMesSel();renderFinanzas();}
+  if(id==='emocional') renderEmocional();
+}
+
+// ===== NOTA RAPIDA =====
+function saveNota(){
+  const txt=document.getElementById('nota-input').value.trim();
+  if(!txt) return;
+  const notas=ld(K.notas)||[];
+  notas.unshift({date:registroStr(),texto:txt});
+  sv(K.notas,notas);
+  document.getElementById('nota-input').value='';
+}
+
+// ===== FISICO =====
+document.getElementById('f-gym').addEventListener('change',function(){document.getElementById('gym-label').textContent=this.checked?'Sí 💪':'No';});
+document.getElementById('f-alcohol').addEventListener('change',function(){document.getElementById('alcohol-label').textContent=this.checked?'Sí 🍺':'No';});
+
+function saveFisico(){
+  const d=ld(K.fisico);
+  d.entries.unshift({
+    date:registroStr(),
+    peso:parseFloat(document.getElementById('f-peso').value)||null,
+    sueno:parseFloat(document.getElementById('f-sueno').value)||null,
+    cintura:parseFloat(document.getElementById('f-cintura').value)||null,
+    pecho:parseFloat(document.getElementById('f-pecho').value)||null,
+    gym:document.getElementById('f-gym').checked,
+    alcohol:document.getElementById('f-alcohol').checked,
+    desayuno:document.getElementById('f-desayuno').value.trim(),
+    almuerzo:document.getElementById('f-almuerzo').value.trim(),
+    cena:document.getElementById('f-cena').value.trim()
+  });
+  sv(K.fisico,d);
+  ['f-peso','f-sueno','f-cintura','f-pecho','f-desayuno','f-almuerzo','f-cena'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('f-gym').checked=false;document.getElementById('gym-label').textContent='No';
+  document.getElementById('f-alcohol').checked=false;document.getElementById('alcohol-label').textContent='No';
+  renderFisico();
+}
+
+let chartPeso=null,chartMedidas=null;
+function renderFisico(){
+  const d=ld(K.fisico);const entries=d.entries||[];
+  const pesosConDato=entries.filter(e=>e.peso);
+  const ultimoPeso=pesosConDato.length?pesosConDato[0].peso:d.pesoInicio;
+  const progreso=Math.max(0,Math.min(100,((d.pesoInicio-ultimoPeso)/(d.pesoInicio-d.pesoMeta))*100));
+  document.getElementById('peso-progress').style.width=progreso.toFixed(1)+'%';
+  document.getElementById('peso-actual-badge').textContent=ultimoPeso?ultimoPeso.toFixed(1)+' kg':'—';
+
+  const gymW=entries.filter(e=>{const diff=(new Date()-parseDate(e.date))/86400000;return diff<=7&&e.gym;}).length;
+  const semEl=document.getElementById('sem-fisico'),semSub=document.getElementById('sem-fisico-sub');
+  if(!pesosConDato.length){semEl.innerHTML='—';semSub.textContent='Sin datos';}
+  else{
+    const diff=ultimoPeso-d.pesoMeta;
+    semEl.innerHTML=`<span class="sem-dot ${diff<=1?'green-dot':diff<=3?'amber-dot':'red-dot'}"></span>${ultimoPeso.toFixed(1)} kg`;
+    semSub.textContent=`${gymW} días gym / semana`;
+  }
+
+  const pe=entries.filter(e=>e.peso).slice(0,20).reverse();
+  if(chartPeso) chartPeso.destroy();
+  chartPeso=new Chart(document.getElementById('pesoChart').getContext('2d'),{
+    type:'line',
+    data:{labels:pe.map(e=>fmtDate(e.date)),datasets:[
+      {data:pe.map(e=>e.peso),borderColor:'#4ade80',backgroundColor:'rgba(74,222,128,0.06)',borderWidth:1.5,pointRadius:3,pointBackgroundColor:'#4ade80',tension:0.3,fill:true},
+      {data:pe.map(()=>d.pesoMeta),borderColor:'rgba(255,255,255,0.15)',borderWidth:1,borderDash:[4,4],pointRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a5650',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#5a5650',font:{size:10},callback:v=>v+' kg'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  const me=entries.filter(e=>e.cintura||e.pecho).slice(0,15).reverse();
+  if(chartMedidas) chartMedidas.destroy();
+  chartMedidas=new Chart(document.getElementById('medidasChart').getContext('2d'),{
+    type:'line',
+    data:{labels:me.map(e=>fmtDate(e.date)),datasets:[
+      {label:'Cintura',data:me.map(e=>e.cintura||null),borderColor:'#fbbf24',backgroundColor:'rgba(251,191,36,0.05)',borderWidth:1.5,pointRadius:3,tension:0.3,fill:false},
+      {label:'Pecho',data:me.map(e=>e.pecho||null),borderColor:'#60a5fa',backgroundColor:'rgba(96,165,250,0.05)',borderWidth:1.5,pointRadius:3,tension:0.3,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#9a9590',font:{size:11},boxWidth:12}}},scales:{x:{ticks:{color:'#5a5650',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#5a5650',font:{size:10},callback:v=>v+' cm'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  const list=document.getElementById('fisico-list');
+  list.innerHTML=entries.slice(0,30).map((e,i)=>`
+    <div class="entry-item">
+      <div class="entry-left">
+        <span class="entry-date">${fmtDate(e.date)}</span>
+        <span class="entry-val">${e.peso?`⚖️ ${e.peso}kg`:''} ${e.sueno?`😴 ${e.sueno}h`:''} ${e.gym?'💪 Gym':''} ${e.alcohol?'🍺':''}</span>
+        ${e.cintura||e.pecho?`<span style="font-size:11px;color:var(--text3)">${e.cintura?'Cintura: '+e.cintura+'cm':''} ${e.pecho?'Pecho: '+e.pecho+'cm':''}</span>`:''}
+        ${e.desayuno||e.almuerzo||e.cena?`<span style="font-size:11px;color:var(--text3)">${[e.desayuno,e.almuerzo,e.cena].filter(Boolean).join(' · ')}</span>`:''}
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="delFisico(${i})">×</button>
+    </div>`).join('');
+
+  // calendario gym
+  const gymCalEl=document.getElementById('gym-calendar');
+  if(gymCalEl) gymCalEl.innerHTML=buildCalGym(entries);
+
+  let streak=0;for(const e of entries){if(e.gym)streak++;else break;}
+  document.getElementById('gym-streak').textContent=streak>0?`🔥 ${streak} días seguidos`:'';
+}
+function delFisico(i){const d=ld(K.fisico);d.entries.splice(i,1);sv(K.fisico,d);renderFisico();}
+
+// ===== ACADEMIA =====
+function saveAcademia(){
+  const d=ld(K.academia);
+  d.entries.unshift({date:registroStr(),horas:parseFloat(document.getElementById('a-horas').value)||0,calidad:parseInt(document.getElementById('a-calidad').value)||3,notas:document.getElementById('a-notas').value.trim()});
+  sv(K.academia,d);
+  ['a-horas','a-calidad','a-notas'].forEach(i=>document.getElementById(i).value='');
+  renderAcademia();
+}
+
+let chartHoras=null;
+function renderAcademia(){
+  const d=ld(K.academia);const entries=d.entries||[];const asigs=d.asignaturas||[];const todos=ld(K.todos)||[];
+  const horasW=entries.filter(e=>(new Date()-parseDate(e.date))/86400000<=7).reduce((s,e)=>s+e.horas,0);
+  const semEl=document.getElementById('sem-academia'),semSub=document.getElementById('sem-academia-sub');
+  semEl.innerHTML=`<span class="sem-dot ${horasW>=10?'green-dot':horasW>=5?'amber-dot':'red-dot'}"></span>${horasW.toFixed(1)}h`;
+  semSub.textContent='horas esta semana';
+
+  // asignaturas
+  const asigEl=document.getElementById('asig-list');
+  asigEl.innerHTML=asigs.length?asigs.map((a,i)=>`
+    <div class="asig-item">
+      <div class="asig-header">
+        <span class="asig-name">${a.nombre}</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="asig-nota ${a.nota>=4?'nota-green':a.nota>=3?'nota-amber':'nota-red'}" style="font-family:'DM Mono',monospace;font-size:14px;">${a.nota||'—'}</span>
+          <span style="font-size:11px;color:var(--text3)">${a.creditos} cr</span>
+          <button class="btn btn-sm" onclick="openEditAsig(${i})">Editar</button>
+          <button class="btn btn-sm btn-danger" onclick="delAsig(${i})">×</button>
+        </div>
+      </div>
+    </div>`).join(''):'<p style="color:var(--text3);font-size:13px;padding:8px 0;">Sin asignaturas registradas</p>';
+
+  // promedio ponderado
+  const conNota=asigs.filter(a=>a.nota&&a.creditos);
+  if(conNota.length){
+    const sum=conNota.reduce((s,a)=>s+a.nota*a.creditos,0);
+    const creds=conNota.reduce((s,a)=>s+a.creditos,0);
+    const prom=(sum/creds).toFixed(2);
+    const el=document.getElementById('promedio-ponderado');
+    el.textContent=prom;
+    el.className=prom>=4?'nota-green':prom>=3?'nota-amber':'nota-red';
+    el.style.cssText='font-family:DM Mono,monospace;font-size:16px;font-weight:500;';
+  } else document.getElementById('promedio-ponderado').textContent='—';
+
+  // populate asig select in todo modal
+  const sel=document.getElementById('todo-asig');
+  sel.innerHTML='<option value="">Sin asignatura</option>'+asigs.map(a=>`<option value="${a.nombre}">${a.nombre}</option>`).join('');
+
+  // todos
+  const todoEl=document.getElementById('todo-list');
+  todoEl.innerHTML=todos.length?todos.map((t,i)=>`
+    <div class="todo-item">
+      <div class="todo-check ${t.done?'done':''}" onclick="toggleTodo(${i})"></div>
+      <span class="todo-text ${t.done?'done-text':''}">${t.text}</span>
+      ${t.asig?`<span style="font-size:11px;color:var(--text3)">${t.asig}</span>`:''}
+      ${t.fecha?`<span style="font-size:11px;color:var(--text3)">${fmtDate(t.fecha)}</span>`:''}
+      <span class="todo-tag tag-${t.tipo}">${t.tipo}</span>
+      <button class="btn btn-sm btn-danger" onclick="delTodo(${i})">×</button>
+    </div>`).join(''):'<p style="color:var(--text3);font-size:13px;padding:8px 0;">Sin pendientes 🎉</p>';
+
+  // chart - solo días con datos, crece orgánicamente
+  const uniqueDays=[...new Set(entries.map(e=>e.date))].sort();
+  const hbd=uniqueDays.map(day=>entries.filter(e=>e.date===day).reduce((s,e)=>s+e.horas,0));
+  if(chartHoras) chartHoras.destroy();
+  if(uniqueDays.length===0){
+    const ctx2=document.getElementById('horasChart').getContext('2d');
+    ctx2.clearRect(0,0,ctx2.canvas.width,ctx2.canvas.height);
+    ctx2.fillStyle='#5a5650';ctx2.font='13px Instrument Sans';ctx2.textAlign='center';
+    ctx2.fillText('Sin registros aún — guardá tu primera sesión',ctx2.canvas.width/2,90);
+  } else {
+    chartHoras=new Chart(document.getElementById('horasChart').getContext('2d'),{
+      type:'bar',
+      data:{labels:uniqueDays.map(d=>fmtDate(d)),datasets:[{data:hbd,backgroundColor:'rgba(96,165,250,0.4)',borderColor:'#60a5fa',borderWidth:1,borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a5650',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#5a5650',font:{size:10},callback:v=>v+'h'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+    });
+  }
+
+  // list
+  document.getElementById('academia-list').innerHTML=entries.slice(0,20).map((e,i)=>`
+    <div class="entry-item">
+      <div class="entry-left">
+        <span class="entry-date">${fmtDate(e.date)}</span>
+        <span class="entry-val">${e.horas}h · ${'⭐'.repeat(e.calidad)}</span>
+        ${e.notas?`<span style="font-size:11px;color:var(--text3)">${e.notas.substring(0,80)}${e.notas.length>80?'...':''}</span>`:''}
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="delAcademia(${i})">×</button>
+    </div>`).join('');
+}
+function delAcademia(i){const d=ld(K.academia);d.entries.splice(i,1);sv(K.academia,d);renderAcademia();}
+function openAsigModal(){document.getElementById('asig-modal-title').textContent='Nueva asignatura';document.getElementById('asig-edit-idx').value=-1;['asig-nombre','asig-creditos','asig-nota'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal-asig').classList.add('open');}
+function openEditAsig(i){const d=ld(K.academia);const a=d.asignaturas[i];document.getElementById('asig-modal-title').textContent='Editar asignatura';document.getElementById('asig-edit-idx').value=i;document.getElementById('asig-nombre').value=a.nombre;document.getElementById('asig-creditos').value=a.creditos;document.getElementById('asig-nota').value=a.nota||'';document.getElementById('modal-asig').classList.add('open');}
+function saveAsig(){
+  const nombre=document.getElementById('asig-nombre').value.trim();if(!nombre)return;
+  const d=ld(K.academia);if(!d.asignaturas)d.asignaturas=[];
+  const idx=parseInt(document.getElementById('asig-edit-idx').value);
+  const asig={nombre,creditos:parseInt(document.getElementById('asig-creditos').value)||3,nota:parseFloat(document.getElementById('asig-nota').value)||null};
+  if(idx>=0) d.asignaturas[idx]=asig; else d.asignaturas.push(asig);
+  sv(K.academia,d);closeModal('modal-asig');renderAcademia();
+}
+function delAsig(i){const d=ld(K.academia);if(!d.asignaturas)d.asignaturas=[];d.asignaturas.splice(i,1);sv(K.academia,d);renderAcademia();}
+function openTodoModal(){document.getElementById('modal-todo').classList.add('open');}
+function saveTodo(){
+  const text=document.getElementById('todo-text-input').value.trim();if(!text)return;
+  const todos=ld(K.todos)||[];
+  todos.push({text,tipo:document.getElementById('todo-tipo').value,fecha:document.getElementById('todo-fecha').value,asig:document.getElementById('todo-asig').value,done:false});
+  sv(K.todos,todos);document.getElementById('todo-text-input').value='';document.getElementById('todo-fecha').value='';closeModal('modal-todo');renderAcademia();
+}
+function toggleTodo(i){const todos=ld(K.todos);todos[i].done=!todos[i].done;sv(K.todos,todos);renderAcademia();}
+function delTodo(i){const todos=ld(K.todos);todos.splice(i,1);sv(K.todos,todos);renderAcademia();}
+
+// ===== FINANZAS =====
+const parseDate=s=>{if(!s)return new Date();const[y,m,d]=s.split('-');return new Date(parseInt(y),parseInt(m)-1,parseInt(d));};
+const mesKey=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+function getMeses(){
+  const d=ld(K.finanzas);const all=new Set();
+  const now=new Date();
+  for(let i=0;i<6;i++){const m=new Date(now.getFullYear(),now.getMonth()-i,1);all.add(mesKey(m.getFullYear(),m.getMonth()));}
+  [...d.ingresos,...d.variables].forEach(x=>{const dt=parseDate(x.date);all.add(mesKey(dt.getFullYear(),dt.getMonth()));});
+  return [...all].sort((a,b)=>b.localeCompare(a));
+}
+function initMesSel(){
+  const sel=document.getElementById('fin-mes-sel');const meses=getMeses();const cur=new Date();const curKey=mesKey(cur.getFullYear(),cur.getMonth());
+  sel.innerHTML=meses.map(m=>{const[y,mo]=m.split('-');const label=new Date(y,mo-1,1).toLocaleDateString('es-CO',{month:'long',year:'numeric'});return`<option value="${m}" ${m===curKey?'selected':''}>${label}</option>`;}).join('');
+}
+function getSelMes(){const v=document.getElementById('fin-mes-sel').value;const[y,m]=v.split('-');return{year:parseInt(y),month:parseInt(m)-1};}
+
+let chartFin=null,chartDonaFijos=null,chartDonaVars=null;
+
+const DONA_COLORS=['#4ade80','#60a5fa','#fbbf24','#f87171','#c084fc','#f472b6','#34d399','#fb923c','#a78bfa','#38bdf8'];
+
+function renderDonas(d, year, month){
+  // ---- FIJOS ----
+  const fijosActivos=getFijosParaMes(d.fijos,year,month);
+  const fijosLabels=fijosActivos.map(f=>f.nombre);
+  const fijosData=fijosActivos.map(f=>f.monto);
+  const fijosTot=fijosData.reduce((s,v)=>s+v,0);
+
+  if(chartDonaFijos) chartDonaFijos.destroy();
+  if(fijosTot>0){
+    chartDonaFijos=new Chart(document.getElementById('donaFijosChart').getContext('2d'),{
+      type:'doughnut',
+      data:{labels:fijosLabels,datasets:[{data:fijosData,backgroundColor:DONA_COLORS.slice(0,fijosLabels.length),borderWidth:0,hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const pct=((ctx.parsed/fijosTot)*100).toFixed(1);return ` ${ctx.label}: ${fmtCOP(ctx.parsed)} (${pct}%)`;}}}}},
+    });
+    document.getElementById('dona-fijos-legend').innerHTML=fijosLabels.map((l,i)=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:12px;border-bottom:0.5px solid var(--border);">
+        <span style="display:flex;align-items:center;gap:6px;color:var(--text2);">
+          <span style="width:8px;height:8px;border-radius:50%;background:${DONA_COLORS[i]};display:inline-block;flex-shrink:0;"></span>${l}
+        </span>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);">${fmtCOP(fijosData[i])} <span style="color:var(--text3)">${((fijosData[i]/fijosTot)*100).toFixed(1)}%</span></span>
+      </div>`).join('');
+  }
+
+  // ---- VARIABLES + DEUDAS ----
+  const varsM=d.variables.filter(v=>{const dt=parseDate(v.date);return dt.getFullYear()===year&&dt.getMonth()===month;});
+  const byCat={};varsM.forEach(v=>{byCat[v.cat]=(byCat[v.cat]||0)+v.monto;});
+  // agregar pagos de deudas que afectan balance
+  d.deudas.filter(deu=>deu.afectaBalance===true).forEach(deu=>{
+    const pagosMes=(deu.pagos||[]).filter(p=>{const dt=parseDate(p.date);return dt.getFullYear()===year&&dt.getMonth()===month;});
+    const total=pagosMes.reduce((s,p)=>s+p.monto,0);
+    if(total>0) byCat['Deudas']=(byCat['Deudas']||0)+total;
+  });
+  const varsLabels=Object.keys(byCat);
+  const varsData=Object.values(byCat);
+  const varsTot=varsData.reduce((s,v)=>s+v,0);
+
+  if(chartDonaVars) chartDonaVars.destroy();
+  if(varsTot>0){
+    chartDonaVars=new Chart(document.getElementById('donaVarsChart').getContext('2d'),{
+      type:'doughnut',
+      data:{labels:varsLabels,datasets:[{data:varsData,backgroundColor:DONA_COLORS.slice(0,varsLabels.length),borderWidth:0,hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const pct=((ctx.parsed/varsTot)*100).toFixed(1);return ` ${ctx.label}: ${fmtCOP(ctx.parsed)} (${pct}%)`;}}}}},
+    });
+    document.getElementById('dona-vars-legend').innerHTML=varsLabels.map((l,i)=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:12px;border-bottom:0.5px solid var(--border);">
+        <span style="display:flex;align-items:center;gap:6px;color:var(--text2);">
+          <span style="width:8px;height:8px;border-radius:50%;background:${DONA_COLORS[i]};display:inline-block;flex-shrink:0;"></span>${l}
+        </span>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);">${fmtCOP(varsData[i])} <span style="color:var(--text3)">${((varsData[i]/varsTot)*100).toFixed(1)}%</span></span>
+      </div>`).join('');
+  } else {
+    document.getElementById('dona-vars-legend').innerHTML='<p style="font-size:12px;color:var(--text3);padding:6px 0;">Sin gastos variables este mes</p>';
+    const ctx=document.getElementById('donaVarsChart').getContext('2d');
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  }
+}
+
+function getFijosParaMes(fijos,year,month){
+  const mk=mesKey(year,month);
+  return fijos.filter(f=>!(f.excluir||[]).includes(mk));
+}
+
+function renderFinanzas(){
+  const d=ld(K.finanzas);const{year,month}=getSelMes();
+  const ing=d.ingresos.filter(i=>{const dt=parseDate(i.date);return dt.getFullYear()===year&&dt.getMonth()===month;}).reduce((s,i)=>s+i.monto,0);
+  const fijosActivos=getFijosParaMes(d.fijos,year,month);
+  const fij=fijosActivos.reduce((s,f)=>s+f.monto,0);
+  const vars=d.variables.filter(v=>{const dt=parseDate(v.date);return dt.getFullYear()===year&&dt.getMonth()===month;}).reduce((s,v)=>s+v.monto,0);
+  const pagosDeudasMes=d.deudas.filter(deu=>deu.afectaBalance===true).reduce((s,deu)=>{
+    return s+(deu.pagos||[]).filter(p=>{const dt=parseDate(p.date);return dt.getFullYear()===year&&dt.getMonth()===month;}).reduce((ps,p)=>ps+p.monto,0);
+  },0);
+  const bal=ing-fij-vars-pagosDeudasMes;
+
+  // acumulado: suma de balances de todos los meses hasta el seleccionado
+  const selKey=year+'-'+String(month+1).padStart(2,'0');
+  const todosLosMeses=getMeses().filter(m=>m<=selKey);
+  const acumulado=todosLosMeses.reduce((total,m)=>{
+    const[y,mo]=m.split('-');const yr2=parseInt(y),mn2=parseInt(mo)-1;
+    const i2=d.ingresos.filter(x=>{if(!x.date)return false;const dt=parseDate(x.date);return dt.getFullYear()===yr2&&dt.getMonth()===mn2;}).reduce((s,x)=>s+(parseFloat(x.monto)||0),0);
+    if(i2===0) return total; // ignorar meses sin ingresos
+    const v2=d.variables.filter(x=>{if(!x.date)return false;const dt=parseDate(x.date);return dt.getFullYear()===yr2&&dt.getMonth()===mn2;}).reduce((s,x)=>s+(parseFloat(x.monto)||0),0);
+    const f2=getFijosParaMes(d.fijos,yr2,mn2).reduce((s,f)=>s+(parseFloat(f.monto)||0),0);
+    const deu2=(d.deudas||[]).filter(deu=>deu.afectaBalance===true).reduce((s,deu)=>s+(deu.pagos||[]).filter(p=>{if(!p.date)return false;const dt=parseDate(p.date);return dt.getFullYear()===yr2&&dt.getMonth()===mn2;}).reduce((ps,p)=>ps+(parseFloat(p.monto)||0),0),0);
+    return total+(i2-f2-v2-deu2);
+  },0);
+
+  const semEl=document.getElementById('sem-finanzas'),semSub=document.getElementById('sem-finanzas-sub');
+  if(ing===0){semEl.innerHTML='—';semSub.textContent='Sin ingresos';}
+  else{semEl.innerHTML=`<span class="sem-dot ${bal>=0?'green-dot':'red-dot'}"></span>${fmtCOP(bal)}`;semSub.textContent=bal>=0?'Balance positivo':'Balance negativo';}
+
+  document.getElementById('fin-summary').innerHTML=`
+    <div class="sum-box"><div class="val green">${fmtCOP(ing)}</div><div class="lbl">Ingresos</div></div>
+    <div class="sum-box"><div class="val red-c">${fmtCOP(fij)}</div><div class="lbl">Fijos</div></div>
+    <div class="sum-box"><div class="val amber-c">${fmtCOP(vars+pagosDeudasMes)}</div><div class="lbl">Variables + deudas</div></div>
+    <div class="sum-box"><div class="val ${bal>=0?'green':'red-c'}">${fmtCOP(bal)}</div><div class="lbl">Balance mes</div></div>
+    <div class="sum-box" style="border-color:rgba(96,165,250,0.3);"><div class="val blue-c">${fmtCOP(acumulado)}</div><div class="lbl">Acumulado</div></div>`;
+
+  // chart historico
+  const meses=getMeses().slice(0,6).reverse();
+  const balData=meses.map(m=>{
+    const[y,mo]=m.split('-');const yr=parseInt(y),mn=parseInt(mo)-1;
+    const i2=d.ingresos.filter(x=>{
+      if(!x.date) return false;
+      const dt=parseDate(x.date);
+      return dt.getFullYear()===yr&&dt.getMonth()===mn;
+    }).reduce((s,x)=>s+(parseFloat(x.monto)||0),0);
+    if(i2===0) return 0;
+    const v2=d.variables.filter(x=>{
+      if(!x.date) return false;
+      const dt=parseDate(x.date);
+      return dt.getFullYear()===yr&&dt.getMonth()===mn;
+    }).reduce((s,x)=>s+(parseFloat(x.monto)||0),0);
+    const fij2=getFijosParaMes(d.fijos,yr,mn).reduce((s,f)=>s+(parseFloat(f.monto)||0),0);
+    const deudasMes=(d.deudas||[]).filter(deu=>deu.afectaBalance===true).reduce((s,deu)=>{
+      return s+(deu.pagos||[]).filter(p=>{
+        if(!p.date) return false;
+        const dt=parseDate(p.date);
+        return dt.getFullYear()===yr&&dt.getMonth()===mn;
+      }).reduce((ps,p)=>ps+(parseFloat(p.monto)||0),0);
+    },0);
+    return i2-fij2-v2-deudasMes;
+  });
+  if(chartFin) chartFin.destroy();
+  chartFin=new Chart(document.getElementById('finChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:meses.map(m=>{const[y,mo]=m.split('-');return new Date(y,mo-1,1).toLocaleDateString('es-CO',{month:'short',year:'2-digit'});}),
+      datasets:[{data:balData,backgroundColor:balData.map(v=>v>=0?'rgba(74,222,128,0.4)':'rgba(248,113,113,0.4)'),borderColor:balData.map(v=>v>=0?'#4ade80':'#f87171'),borderWidth:1,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a5650',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#5a5650',font:{size:10},callback:v=>fmtCOP(v)},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  // ingresos
+  const ingsM=d.ingresos.filter(i=>{const dt=parseDate(i.date);return dt.getFullYear()===year&&dt.getMonth()===month;});
+  // mostrar recurrentes disponibles para cargar
+  const recurrentes=(d.ingresosRecurrentes||[]);
+  const recInfoEl=document.getElementById('ingresos-recurrentes-info');
+  if(recInfoEl&&recurrentes.length){
+    const yaEnMes=new Set(ingsM.filter(x=>x.recurrenteId).map(x=>x.recurrenteId));
+    const pendientes=recurrentes.filter(r=>!yaEnMes.has(r.id));
+    recInfoEl.innerHTML=pendientes.length?`<div style="font-size:12px;color:var(--amber);padding:6px 0;">${pendientes.length} ingreso(s) recurrente(s) sin cargar este mes</div>`:`<div style="font-size:12px;color:var(--green);padding:6px 0;">✓ Todos los recurrentes cargados</div>`;
+  } else if(recInfoEl) recInfoEl.innerHTML='';
+  document.getElementById('ingresos-list').innerHTML=ingsM.length?ingsM.map((x,i)=>`
+    <div class="fin-row">
+      <span class="fin-name">${x.desc} ${x.recurrenteId?'<span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(74,222,128,0.1);color:var(--green);border:0.5px solid rgba(74,222,128,0.3)">↻ recurrente</span>':''} <span style="font-size:11px;color:var(--text3)">${fmtDate(x.date)}</span></span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="fin-amount positive">${fmtCOP(x.monto)}</span>
+        <button class="btn btn-sm" onclick="editIngreso(${d.ingresos.indexOf(x)})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delIngreso(${d.ingresos.indexOf(x)})">×</button>
+      </div>
+    </div>`).join(''):'<p style="color:var(--text3);font-size:13px;padding:6px 0;">Sin ingresos este mes — usá "Cargar recurrentes" o agregá uno nuevo</p>';
+
+  // fijos
+  document.getElementById('fijos-view').innerHTML=fijosActivos.length?fijosActivos.map(f=>{
+    const idx=d.fijos.indexOf(f);
+    return`<div class="fin-row">
+      <span class="fin-name">${f.nombre}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="fin-amount negative">${fmtCOP(f.monto)}</span>
+        <button class="btn btn-sm btn-danger" onclick="removeFijoMes(${idx})" title="Quitar desde este mes en adelante">×</button>
+      </div>
+    </div>`;}).join(''):'<p style="color:var(--text3);font-size:13px;padding:6px 0;">Sin gastos fijos este mes</p>';
+
+  // variables
+  const varsM=d.variables.filter(v=>{const dt=parseDate(v.date);return dt.getFullYear()===year&&dt.getMonth()===month;});
+  // selector de días
+  const diasUnicos=[...new Set(varsM.map(v=>v.date))].sort();
+  const diaSelActual=window._varDiaSel||'todos';
+  const diaSel=document.getElementById('var-dia-sel');
+  if(diaSel){
+    diaSel.innerHTML=diasUnicos.length?
+      [`<button class="btn btn-sm ${diaSelActual==='todos'?'btn-primary':''}" onclick="selVarDia('todos')">Todos</button>`]
+      .concat(diasUnicos.map(d2=>`<button class="btn btn-sm ${diaSelActual===d2?'btn-primary':''}" onclick="selVarDia('${d2}')">${fmtDate(d2)}</button>`)).join(''):'';
+  }
+  const varsFiltradas=diaSelActual==='todos'?varsM:varsM.filter(v=>v.date===diaSelActual);
+  const totalDia=varsFiltradas.reduce((s,v)=>s+v.monto,0);
+  document.getElementById('variables-list').innerHTML=varsFiltradas.length?
+    varsFiltradas.map(v=>`
+      <div class="fin-row">
+        <div><span class="fin-name">${v.desc}</span> <span style="font-size:11px;color:var(--text3)">${v.cat}</span></div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="fin-amount negative">${fmtCOP(v.monto)}</span>
+          <button class="btn btn-sm btn-danger" onclick="delVariable(${d.variables.indexOf(v)})">×</button>
+        </div>
+      </div>`).join('')+
+    `<div class="fin-row" style="border-top:0.5px solid var(--border2);margin-top:4px;padding-top:6px;">
+      <span style="font-size:11px;color:var(--text3)">${varsFiltradas.length} transacciones</span>
+      <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--amber);">Total: ${fmtCOP(totalDia)}</span>
+    </div>`
+    :'<p style="color:var(--text3);font-size:13px;padding:6px 0;">Sin gastos variables</p>';
+
+  // totalizador deudas
+  const totalDeuda=d.deudas.reduce((s,deu)=>s+deu.saldoActual,0);
+  const totalInicial=d.deudas.reduce((s,deu)=>s+deu.saldoInicial,0);
+  const totalPagado=totalInicial-totalDeuda;
+  const pctTotal=totalInicial>0?Math.min(100,(totalPagado/totalInicial)*100):0;
+  const totEl=document.getElementById('deudas-total');
+  if(totEl) totEl.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+      <div class="sum-box"><div class="val red-c">${fmtCOP(totalDeuda)}</div><div class="lbl">Saldo total</div></div>
+      <div class="sum-box"><div class="val green">${fmtCOP(totalPagado)}</div><div class="lbl">Pagado</div></div>
+      <div class="sum-box"><div class="val amber-c">${pctTotal.toFixed(0)}%</div><div class="lbl">Progreso</div></div>
+    </div>
+    <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pctTotal.toFixed(1)}%;background:var(--green);"></div></div>`;
+
+  // deudas
+  // filtrar deudas pagadas en meses anteriores al seleccionado
+  const selMesKey=mesKey(year,month);
+  const deudasVisibles=d.deudas.filter(deu=>{
+    if(deu.saldoActual>0) return true;
+    if(!deu.pagos||!deu.pagos.length) return true;
+    const ultimoPago=deu.pagos[deu.pagos.length-1];
+    if(!ultimoPago.date) return true;
+    const dt=parseDate(ultimoPago.date);
+    const pagoMes=mesKey(dt.getFullYear(),dt.getMonth());
+    return pagoMes>=selMesKey; // solo mostrar si el pago fue en este mes o futuro
+  });
+  document.getElementById('deudas-list').innerHTML=deudasVisibles.map((deu,i)=>{
+    const idx=d.deudas.indexOf(deu);
+    const pct=deu.saldoInicial>0?Math.max(0,Math.min(100,((deu.saldoInicial-deu.saldoActual)/deu.saldoInicial)*100)):0;
+    const afecta=deu.afectaBalance!==false;
+    return`<div style="margin-bottom:12px;">
+      <div class="fin-row" style="border-bottom:none;padding-bottom:2px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="fin-name" style="font-weight:500">${deu.nombre}</span>
+          <span style="font-size:10px;padding:2px 7px;border-radius:10px;border:0.5px solid ${afecta?'rgba(248,113,113,0.3)':' rgba(255,255,255,0.1)'};color:${afecta?'var(--red)':' var(--text3)'};">${afecta?'Resta balance':'Solo seguimiento'}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="fin-amount negative">${fmtCOP(deu.saldoActual)}</span>
+          <button class="btn btn-sm" onclick="openEditDeuda(${idx})">Editar</button>
+          <button class="btn btn-sm btn-danger" onclick="delDeuda(${idx})">×</button>
+        </div>
+      </div>
+      <div class="progress-bar" style="margin-top:6px;"><div class="progress-fill" style="width:${pct.toFixed(1)}%;background:var(--green);"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px;">${pct.toFixed(0)}% pagado</div>
+    </div>`;}).join('');
+
+  // ahorro
+  const ah=d.ahorro;const ahPct=ah.meta>0?Math.min(100,(ah.actual/ah.meta)*100):0;
+  document.getElementById('ahorro-view').innerHTML=`
+    <div style="display:flex;align-items:baseline;gap:10px;">
+      <span style="font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--blue);">${fmtCOP(ah.actual)}</span>
+      <span style="font-size:11px;color:var(--text3);">acumulado</span>
+    </div>
+    ${ah.actual>0?`<div style="font-size:11px;color:var(--text3);margin-top:4px;">+${fmtCOP(d.fijos.find(f=>f.nombre.toLowerCase()==='ahorro')?.monto||0)} cada cierre de mes</div>`:''}
+  `;
+
+  // renderizar donas
+  renderDonas(d, year, month);
+
+  document.getElementById('var-cat').innerHTML=d.varCats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  document.getElementById('deuda-sel').innerHTML=d.deudas.map((deu,i)=>`<option value="${i}">${deu.nombre}</option>`).join('');
+}
+
+function selVarDia(dia){window._varDiaSel=dia;renderFinanzas();}
+
+function showVarsDetalle(){
+  const d=ld(K.finanzas);const{year,month}=getSelMes();
+  const vars=d.variables.filter(v=>{const dt=parseDate(v.date);return dt.getFullYear()===year&&dt.getMonth()===month;});
+  document.getElementById('variables-list').innerHTML=vars.map(v=>`
+    <div class="fin-row">
+      <div><span class="fin-name">${v.desc}</span> <span style="font-size:11px;color:var(--text3)">${v.cat} · ${fmtDate(v.date)}</span></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="fin-amount negative">${fmtCOP(v.monto)}</span>
+        <button class="btn btn-sm btn-danger" onclick="delVariable(${d.variables.indexOf(v)})">×</button>
+      </div>
+    </div>`).join('')+`<button class="btn btn-sm" onclick="renderFinanzas()" style="margin-top:8px;">Ver resumen</button>`;
+}
+
+let _fijosTemp=null;
+function renderFijosEditList(){
+  document.getElementById('fijos-edit-list').innerHTML=_fijosTemp.map((f,i)=>`
+    <div class="cat-edit-row">
+      <input style="flex:2;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:6px 8px;font-size:13px;outline:none;" value="${f.nombre}" id="fn-${i}">
+      <input type="number" style="flex:1;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:6px 8px;font-size:13px;outline:none;" value="${f.monto}" id="fm-${i}">
+      <button class="btn btn-sm btn-danger" onclick="_fijosTemp.splice(${i},1);renderFijosEditList()">×</button>
+    </div>`).join('');
+}
+function toggleEditFijos(){
+  const view=document.getElementById('fijos-view'),edit=document.getElementById('fijos-edit');
+  const isEditing=edit.style.display!=='none';
+  view.style.display=isEditing?'block':'none';edit.style.display=isEditing?'none':'block';
+  if(!isEditing){const d=ld(K.finanzas);_fijosTemp=JSON.parse(JSON.stringify(d.fijos));renderFijosEditList();}
+  else{_fijosTemp=null;}
+}
+function addFijoRow(){
+  _fijosTemp.push({nombre:'Nueva categoría',monto:0,excluir:[]});
+  renderFijosEditList();
+}
+function removeFijoMes(i){
+  const d=ld(K.finanzas);const{year,month}=getSelMes();
+  const mk=mesKey(year,month);
+  if(!d.fijos[i].excluir) d.fijos[i].excluir=[];
+  if(!d.fijos[i].excluir.includes(mk)) d.fijos[i].excluir.push(mk);
+  sv(K.finanzas,d);renderFinanzas();
+}
+function saveFijos(){
+  const d=ld(K.finanzas);
+  _fijosTemp.forEach((_,i)=>{
+    const fn=document.getElementById(`fn-${i}`);
+    const fm=document.getElementById(`fm-${i}`);
+    if(fn) _fijosTemp[i].nombre=fn.value;
+    if(fm) _fijosTemp[i].monto=parseFloat(fm.value)||0;
+    if(!_fijosTemp[i].excluir) _fijosTemp[i].excluir=[];
+  });
+  d.fijos=_fijosTemp;
+  sv(K.finanzas,d);_fijosTemp=null;toggleEditFijos();renderFinanzas();
+}
+
+let _varCatsTemp=null;
+function renderVarCatsList(){
+  document.getElementById('var-cats-list').innerHTML=_varCatsTemp.map((c,i)=>`
+    <div class="cat-edit-row">
+      <input style="flex:1;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:6px 8px;font-size:13px;outline:none;" value="${c}" id="vc-${i}" oninput="_varCatsTemp[${i}]=this.value">
+      <button class="btn btn-sm btn-danger" onclick="removeVarCat(${i})">×</button>
+    </div>`).join('');
+}
+function toggleEditVarCats(){
+  const el=document.getElementById('var-cats-edit');const isOpen=el.style.display!=='none';
+  el.style.display=isOpen?'none':'block';
+  if(!isOpen){const d=ld(K.finanzas);_varCatsTemp=[...d.varCats];renderVarCatsList();}
+  else{_varCatsTemp=null;}
+}
+function addVarCatRow(){_varCatsTemp.push('Nueva categoría');renderVarCatsList();}
+function removeVarCat(i){_varCatsTemp.splice(i,1);renderVarCatsList();}
+function saveVarCats(){
+  const d=ld(K.finanzas);d.varCats=_varCatsTemp.map((_,i)=>document.getElementById(`vc-${i}`).value.trim()).filter(Boolean);
+  sv(K.finanzas,d);_varCatsTemp=null;toggleEditVarCats();renderFinanzas();
+}
+
+function openIngresosModal(){
+  document.getElementById('ing-modal-title').textContent='Registrar ingreso';
+  document.getElementById('ing-edit-idx').value=-1;
+  ['ing-desc','ing-monto'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('ing-fecha').value=todayStr();
+  document.getElementById('ing-recurrente').checked=false;
+  document.getElementById('ing-rec-label').textContent='No';
+  document.getElementById('modal-ingreso').classList.add('open');
+}
+function editIngreso(idx){
+  const d=ld(K.finanzas);const x=d.ingresos[idx];
+  document.getElementById('ing-modal-title').textContent='Editar ingreso';
+  document.getElementById('ing-edit-idx').value=idx;
+  document.getElementById('ing-desc').value=x.desc;
+  document.getElementById('ing-monto').value=x.monto;
+  document.getElementById('ing-fecha').value=x.date||todayStr();
+  const esRec=!!x.recurrenteId;
+  document.getElementById('ing-recurrente').checked=esRec;
+  document.getElementById('ing-rec-label').textContent=esRec?'Sí — recurrente':'No';
+  document.getElementById('modal-ingreso').classList.add('open');
+}
+function saveIngreso(){
+  const desc=document.getElementById('ing-desc').value.trim();const monto=parseFloat(document.getElementById('ing-monto').value)||0;
+  if(!desc||!monto)return;
+  const d=ld(K.finanzas);if(!d.ingresosRecurrentes)d.ingresosRecurrentes=[];
+  const esRec=document.getElementById('ing-recurrente').checked;
+  const editIdx=parseInt(document.getElementById('ing-edit-idx').value);
+  let recId=null;
+  if(esRec){
+    // buscar si ya existe recurrente con ese nombre o crear nuevo
+    let rec=d.ingresosRecurrentes.find(r=>r.desc===desc);
+    if(!rec){rec={id:Date.now().toString(),desc,monto};d.ingresosRecurrentes.push(rec);}
+    else{rec.monto=monto;}
+    recId=rec.id;
+  }
+  if(editIdx>=0){
+    const oldRec=d.ingresos[editIdx].recurrenteId;
+    d.ingresos[editIdx]={...d.ingresos[editIdx],desc,monto,date:document.getElementById('ing-fecha').value||d.ingresos[editIdx].date,recurrenteId:recId||undefined};
+    // actualizar recurrente si cambió monto
+    if(oldRec&&esRec){const r=d.ingresosRecurrentes.find(x=>x.id===oldRec);if(r){r.desc=desc;r.monto=monto;}}
+  } else {
+    d.ingresos.push({desc,monto,date:document.getElementById('ing-fecha').value||todayStr(),recurrenteId:recId||undefined});
+  }
+  sv(K.finanzas,d);
+  closeModal('modal-ingreso');renderFinanzas();
+}
+function cargarRecurrentes(){
+  const d=ld(K.finanzas);if(!d.ingresosRecurrentes||!d.ingresosRecurrentes.length){alert('No hay ingresos recurrentes configurados. Agregá uno y marcalo como recurrente.');return;}
+  const{year,month}=getSelMes();
+  const yaEnMes=new Set(d.ingresos.filter(x=>{const dt=parseDate(x.date);return dt.getFullYear()===year&&dt.getMonth()===month&&x.recurrenteId;}).map(x=>x.recurrenteId));
+  let cargados=0;
+  d.ingresosRecurrentes.forEach(r=>{
+    if(!yaEnMes.has(r.id)){
+      const fecha=`${year}-${String(month+1).padStart(2,'0')}-01`;
+      d.ingresos.push({desc:r.desc,monto:r.monto,date:fecha,recurrenteId:r.id});
+      cargados++;
+    }
+  });
+  if(cargados===0){alert('Todos los recurrentes ya están cargados este mes.');return;}
+  sv(K.finanzas,d);renderFinanzas();
+}
+function delIngreso(i){const d=ld(K.finanzas);d.ingresos.splice(i,1);sv(K.finanzas,d);renderFinanzas();}
+
+function openVariableModal(){
+  document.getElementById('var-fecha').value=todayStr();
+  document.getElementById('modal-variable').classList.add('open');
+}
+function saveVariable(){
+  const desc=document.getElementById('var-desc').value.trim();const monto=parseFloat(document.getElementById('var-monto').value)||0;
+  if(!desc||!monto)return;const d=ld(K.finanzas);
+  d.variables.push({desc,cat:document.getElementById('var-cat').value,monto,date:document.getElementById('var-fecha').value||todayStr()});
+  sv(K.finanzas,d);
+  document.getElementById('var-desc').value='';document.getElementById('var-monto').value='';document.getElementById('var-fecha').value='';closeModal('modal-variable');renderFinanzas();
+}
+function delVariable(i){const d=ld(K.finanzas);d.variables.splice(i,1);sv(K.finanzas,d);renderFinanzas();}
+
+function openDeudaModal(){
+  document.getElementById('deuda-fecha').value=todayStr();
+  document.getElementById('modal-deuda').classList.add('open');
+}
+function saveDeudaPago(){
+  const idx=parseInt(document.getElementById('deuda-sel').value);const pago=parseFloat(document.getElementById('deuda-pago').value)||0;
+  const fecha=document.getElementById('deuda-fecha').value||todayStr();
+  const d=ld(K.finanzas);d.deudas[idx].saldoActual=Math.max(0,d.deudas[idx].saldoActual-pago);d.deudas[idx].pagos.push({monto:pago,date:fecha});
+  sv(K.finanzas,d);document.getElementById('deuda-pago').value='';closeModal('modal-deuda');renderFinanzas();
+}
+function openNuevaDeudaModal(){document.getElementById('nd-title').textContent='Nueva deuda';document.getElementById('nd-edit-idx').value=-1;['nd-nombre','nd-inicial','nd-actual'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal-nueva-deuda').classList.add('open');}
+function openEditDeuda(i){
+  const d=ld(K.finanzas);const deu=d.deudas[i];
+  document.getElementById('nd-title').textContent='Editar deuda';
+  document.getElementById('nd-edit-idx').value=i;
+  document.getElementById('nd-nombre').value=deu.nombre;
+  document.getElementById('nd-inicial').value=deu.saldoInicial;
+  document.getElementById('nd-actual').value=deu.saldoActual;
+  const afecta=deu.afectaBalance!==false;
+  document.getElementById('nd-balance').checked=afecta;
+  document.getElementById('nd-balance-label').textContent=afecta?'Sí — resta del balance':'No — solo seguimiento';
+  // mostrar pagos
+  const pagos=deu.pagos||[];
+  const pagosEl=document.getElementById('nd-pagos-list');
+  if(pagos.length){
+    pagosEl.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px;">PAGOS REGISTRADOS</div>`+
+      pagos.map((p,pi)=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:13px;">
+          <span style="color:var(--text2);">${fmtDate(p.date)} — ${fmtCOP(p.monto)}</span>
+          <button class="btn btn-sm btn-danger" onclick="delPagoDeuda(${i},${pi})">×</button>
+        </div>`).join('');
+  } else {
+    pagosEl.innerHTML='';
+  }
+  document.getElementById('modal-nueva-deuda').classList.add('open');
+}
+function delPagoDeuda(deudaIdx,pagoIdx){
+  const d=ld(K.finanzas);
+  const pago=d.deudas[deudaIdx].pagos[pagoIdx];
+  // revertir el saldo
+  d.deudas[deudaIdx].saldoActual=Math.min(d.deudas[deudaIdx].saldoInicial, d.deudas[deudaIdx].saldoActual+pago.monto);
+  d.deudas[deudaIdx].pagos.splice(pagoIdx,1);
+  sv(K.finanzas,d);
+  openEditDeuda(deudaIdx);
+  renderFinanzas();
+}
+function saveNuevaDeuda(){
+  const nombre=document.getElementById('nd-nombre').value.trim();if(!nombre)return;
+  const d=ld(K.finanzas);const idx=parseInt(document.getElementById('nd-edit-idx').value);
+  const afecta=document.getElementById('nd-balance').checked;
+  const deu={nombre,saldoInicial:parseFloat(document.getElementById('nd-inicial').value)||0,saldoActual:parseFloat(document.getElementById('nd-actual').value)||0,afectaBalance:afecta,pagos:idx>=0?d.deudas[idx].pagos:[]};
+  if(idx>=0) d.deudas[idx]=deu; else d.deudas.push(deu);
+  sv(K.finanzas,d);closeModal('modal-nueva-deuda');renderFinanzas();
+}
+function delDeuda(i){if(!confirm('¿Eliminar esta deuda?'))return;const d=ld(K.finanzas);d.deudas.splice(i,1);sv(K.finanzas,d);renderFinanzas();}
+
+function openAhorroModal(){const d=ld(K.finanzas);document.getElementById('ahorro-actual').value=d.ahorro.actual;document.getElementById('modal-ahorro').classList.add('open');}
+function saveAhorro(){const d=ld(K.finanzas);d.ahorro.actual=parseFloat(document.getElementById('ahorro-actual').value)||0;sv(K.finanzas,d);closeModal('modal-ahorro');renderFinanzas();}
+
+function cerrarMes(){
+  if(!confirm('¿Cerrar el mes actual? Los datos quedan en el historial.'))return;
+  const d=ld(K.finanzas);const{year,month}=getSelMes();
+  const ing=d.ingresos.filter(i=>{const dt=parseDate(i.date);return dt.getFullYear()===year&&dt.getMonth()===month;}).reduce((s,i)=>s+i.monto,0);
+  const vars=d.variables.filter(v=>{const dt=parseDate(v.date);return dt.getFullYear()===year&&dt.getMonth()===month;}).reduce((s,v)=>s+v.monto,0);
+  const fij=getFijosParaMes(d.fijos,year,month).reduce((s,f)=>s+f.monto,0);
+  const deudasMes=d.deudas.filter(deu=>deu.afectaBalance===true).reduce((s,deu)=>s+(deu.pagos||[]).filter(p=>{const dt=parseDate(p.date);return dt.getFullYear()===year&&dt.getMonth()===month;}).reduce((ps,p)=>ps+p.monto,0),0);
+  if(!d.historico) d.historico=[];
+  // sumar el fijo de ahorro al acumulado de ahorro
+  const fijoAhorro=d.fijos.find(f=>f.nombre.toLowerCase()==='ahorro');
+  if(fijoAhorro&&fijoAhorro.monto) d.ahorro.actual=(d.ahorro.actual||0)+fijoAhorro.monto;
+
+  // registrar pagos automáticos de deudas que coincidan con gastos fijos
+  const fechaCierre=`${year}-${String(month+1).padStart(2,'0')}-01`;
+  getFijosParaMes(d.fijos,year,month).forEach(fijo=>{
+    const deuda=d.deudas.find(deu=>deu.nombre.toLowerCase()===fijo.nombre.toLowerCase().replace('deuda ',''));
+    if(deuda&&fijo.monto>0){
+      deuda.saldoActual=Math.max(0,deuda.saldoActual-fijo.monto);
+      if(!deuda.pagos) deuda.pagos=[];
+      deuda.pagos.push({monto:fijo.monto,date:fechaCierre,auto:true});
+    }
+  });
+
+  d.historico.push({year,month,ingresos:ing,fijos:fij,variables:vars,deudas:deudasMes,balance:ing-fij-vars-deudasMes,ahorro:d.ahorro.actual});
+  sv(K.finanzas,d);initMesSel();renderFinanzas();
+}
+
+// ===== EMOCIONAL =====
+function selScale(tipo,val,el){
+  if(tipo==='sat') satVal=val; else eneVal=val;
+  const scale=document.getElementById(tipo==='sat'?'sat-scale':'ene-scale');
+  scale.querySelectorAll('.emo-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function renderEmoTags(){
+  const d=ld(K.emocional);
+  document.getElementById('emo-tags-input').innerHTML=d.emociones.map(e=>`
+    <span class="emo-tag ${selEmociones.includes(e)?'sel':''}" onclick="toggleEmo('${e}',this)">${e}</span>`).join('');
+}
+function toggleEmo(emo,el){
+  const idx=selEmociones.indexOf(emo);
+  if(idx>=0) selEmociones.splice(idx,1); else if(selEmociones.length<2) selEmociones.push(emo);
+  renderEmoTags();
+}
+
+function saveEmocional(){
+  if(!satVal||!eneVal){alert('Seleccioná satisfacción y energía');return;}
+  const d=ld(K.emocional);
+  d.entries.unshift({date:registroStr(),satisfaccion:satVal,energia:eneVal,emociones:[...selEmociones],porq:document.getElementById('e-porq').value.trim()});
+  sv(K.emocional,d);
+  satVal=0;eneVal=0;selEmociones=[];
+  document.querySelectorAll('.emo-btn').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('e-porq').value='';
+  renderEmoTags();renderEmocional();
+}
+
+let chartEmo=null;
+function renderEmocional(){
+  const d=ld(K.emocional);const entries=d.entries||[];
+  renderEmoTags();
+
+  const hoy=entries[0];
+  const semEl=document.getElementById('sem-emocional'),semSub=document.getElementById('sem-emocional-sub');
+  if(!hoy){semEl.innerHTML='—';semSub.textContent='Sin datos';}
+  else{
+    semEl.innerHTML=`<span class="sem-dot ${hoy.satisfaccion>=4?'green-dot':hoy.satisfaccion>=3?'amber-dot':'red-dot'}"></span>${hoy.satisfaccion}/5`;
+    semSub.textContent=hoy.emociones.length?hoy.emociones[0]:'Hoy';
+  }
+
+  // chart - solo días con datos, escala con aire, puntos visibles
+  const emoUniqueDays=[...new Set(entries.map(e=>e.date))].sort();
+  const satData=emoUniqueDays.map(day=>{const e=entries.find(x=>x.date===day);return e?e.satisfaccion:null;});
+  const eneData=emoUniqueDays.map(day=>{const e=entries.find(x=>x.date===day);return e?e.energia:null;});
+  if(chartEmo) chartEmo.destroy();
+  if(emoUniqueDays.length===0){
+    const ctx3=document.getElementById('emoChart').getContext('2d');
+    ctx3.clearRect(0,0,ctx3.canvas.width,ctx3.canvas.height);
+    ctx3.fillStyle='#5a5650';ctx3.font='13px Instrument Sans';ctx3.textAlign='center';
+    ctx3.fillText('Sin registros aún — guardá tu primer día',ctx3.canvas.width/2,90);
+  } else {
+    chartEmo=new Chart(document.getElementById('emoChart').getContext('2d'),{
+      type:'line',
+      data:{labels:emoUniqueDays.map(d=>fmtDate(d)),datasets:[
+        {label:'Satisfacción',data:satData,borderColor:'#c084fc',backgroundColor:'rgba(192,132,252,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#c084fc',pointBorderColor:'#c084fc',tension:0.3,fill:false,spanGaps:true},
+        {label:'Energía',data:eneData,borderColor:'#fbbf24',backgroundColor:'rgba(251,191,36,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#fbbf24',pointBorderColor:'#fbbf24',tension:0.3,fill:false,spanGaps:true}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',align:'end',labels:{color:'#9a9590',font:{size:11},boxWidth:12}}},scales:{x:{ticks:{color:'#5a5650',font:{size:9}},grid:{display:false}},y:{min:1,max:5.5,ticks:{color:'#5a5650',font:{size:10},stepSize:1,callback:v=>v<=5?v:''},grid:{color:'rgba(255,255,255,0.04)'}}}}
+    });
+  }
+
+  // correlaciones
+  const last30=entries.filter(e=>(new Date()-parseDate(e.date))/86400000<=30);
+  const fisico=ld(K.fisico);const fEntries=fisico?fisico.entries||[]:[];
+  const gymDays=new Set(fEntries.filter(e=>e.gym).map(e=>e.date));
+  const conGym=last30.filter(e=>gymDays.has(e.date));
+  const sinGym=last30.filter(e=>!gymDays.has(e.date));
+  const avg=arr=>arr.length?(arr.reduce((s,e)=>s+e.satisfaccion,0)/arr.length).toFixed(1):null;
+  const avgCGym=avg(conGym),avgSGym=avg(sinGym);
+
+  const medDays=new Set();
+  (d.medicamentos||[]).forEach(med=>{(med.registros||[]).forEach(r=>{if(r.tomado)medDays.add(r.date);});});
+  const conMed=last30.filter(e=>medDays.has(e.date));
+  const sinMed=last30.filter(e=>!medDays.has(e.date));
+  const avgE=arr=>arr.length?(arr.reduce((s,e)=>s+e.energia,0)/arr.length).toFixed(1):null;
+  const avgCMed=avgE(conMed),avgSMed=avgE(sinMed);
+
+  const corrEl=document.getElementById('correlaciones');
+  corrEl.innerHTML='';
+  if(avgCGym&&avgSGym) corrEl.innerHTML+=`<div class="corr-box"><div class="corr-title">Gym vs satisfacción</div>Con gym: <strong style="color:var(--green)">${avgCGym}/5</strong> · Sin gym: <strong style="color:var(--red)">${avgSGym}/5</strong> (${conGym.length} y ${sinGym.length} días)</div>`;
+  if(avgCMed&&avgSMed) corrEl.innerHTML+=`<div class="corr-box"><div class="corr-title">Medicamento vs energía</div>Con medicamento: <strong style="color:var(--green)">${avgCMed}/5</strong> · Sin medicamento: <strong style="color:var(--amber)">${avgSMed}/5</strong></div>`;
+  if(!corrEl.innerHTML) corrEl.innerHTML='<p style="color:var(--text3);font-size:13px;padding:6px 0;">Necesitás al menos 7 días de datos para ver correlaciones</p>';
+
+  // medicamentos con calendario
+  const medEl=document.getElementById('med-list');
+  medEl.innerHTML=(d.medicamentos||[]).length?(d.medicamentos||[]).map((med,i)=>{
+    const hoyReg=(med.registros||[]).find(r=>r.date===todayStr());
+    const calHtml=buildCalMed(med,i);
+    const tomados=(med.registros||[]).filter(r=>r.tomado).length;
+    const conDato=(med.registros||[]).filter(r=>r.tomado!==undefined).length;
+    const adherencia=conDato>0?Math.round((tomados/conDato)*100):null;
+    return`<div class="med-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><span style="font-size:13px;font-weight:500">${med.nombre}</span> <span style="font-size:11px;color:var(--text3)">${med.dosis} · ${med.freq}</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" onclick="openEditMed(${i})">Editar</button>
+          <button class="btn btn-sm btn-danger" onclick="delMed(${i})">×</button>
+        </div>
+      </div>
+      ${calHtml}
+      ${adherencia!==null?`<div class="cal-adherencia">Adherencia este mes: <strong>${adherencia}%</strong> (${tomados}/${conDato} días registrados)</div>`:''}
+    </div>`;}).join(''):'<p style="color:var(--text3);font-size:13px;padding:6px 0;">Sin medicamentos registrados</p>';
+
+  // citas
+  const citasEl=document.getElementById('citas-list');
+  const citas=(d.citas||[]).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  citasEl.innerHTML=citas.length?citas.map((c,i)=>`
+    <div class="cita-item">
+      <div>
+        <div style="font-size:13px;font-weight:500">${c.especialidad}</div>
+        <div style="font-size:12px;color:var(--text3)">${fmtDate(c.fecha)}${c.hora?' · '+c.hora:''}</div>
+        ${c.notas?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${c.notas}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="openEditCita(${i})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delCita(${i})">×</button>
+      </div>
+    </div>`).join(''):'<p style="color:var(--text3);font-size:13px;padding:6px 0;">Sin citas programadas</p>';
+
+  // emociones config view
+  document.getElementById('emo-config-view').innerHTML=d.emociones.map(e=>`<span style="display:inline-block;background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:12px;margin:3px;color:var(--text2)">${e}</span>`).join('');
+
+  // historial
+  document.getElementById('emocional-list').innerHTML=entries.slice(0,20).map((e,i)=>`
+    <div class="entry-item">
+      <div class="entry-left">
+        <span class="entry-date">${fmtDate(e.date)}</span>
+        <span class="entry-val">😌 ${e.satisfaccion}/5 · ⚡ ${e.energia}/5 ${e.emociones.length?'· '+e.emociones.join(', '):''}</span>
+        ${e.porq?`<span style="font-size:11px;color:var(--text3)">${e.porq.substring(0,80)}${e.porq.length>80?'...':''}</span>`:''}
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="delEmocional(${i})">×</button>
+    </div>`).join('');
+}
+function delEmocional(i){const d=ld(K.emocional);d.entries.splice(i,1);sv(K.emocional,d);renderEmocional();}
+
+function buildCalMed(med,medIdx){
+  const now=new Date();const year=now.getFullYear();const month=now.getMonth();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const firstDay=(new Date(year,month,1).getDay()+6)%7; // lunes=0
+  const todayD=now.getDate();const todayStr2=todayStr();
+  const regsMap={};(med.registros||[]).forEach(r=>{regsMap[r.date]=r.tomado;});
+  const dayNames=['L','M','X','J','V','S','D'];
+  let html=`<div class="cal-header">${dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join('')}</div><div class="cal-grid">`;
+  for(let e=0;e<firstDay;e++) html+=`<div class="cal-day empty"></div>`;
+  for(let day=1;day<=daysInMonth;day++){
+    const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isFuture=day>todayD;const isToday=day===todayD;
+    let cls='grey',symbol=day;
+    if(isFuture){cls='future';}
+    else if(regsMap[dateStr]===true){cls='green';symbol='✓';}
+    else if(regsMap[dateStr]===false){cls='red';symbol='✗';}
+    const todayCls=isToday?' today':'';
+    const clickable=!isFuture?`onclick="clickCalMed(${medIdx},'${dateStr}')"`:'';
+    html+=`<button class="cal-day ${cls}${todayCls}" ${clickable} title="${dateStr}">${symbol}</button>`;
+  }
+  html+='</div>';
+  return html;
+}
+
+function clickCalMed(medIdx,dateStr){
+  const d=ld(K.emocional);if(!d.medicamentos[medIdx].registros)d.medicamentos[medIdx].registros=[];
+  const regs=d.medicamentos[medIdx].registros;const idx=regs.findIndex(r=>r.date===dateStr);
+  const current=idx>=0?regs[idx].tomado:undefined;
+  // ciclo: undefined → true → false → undefined
+  let next;
+  if(current===undefined) next=true;
+  else if(current===true) next=false;
+  else next=undefined;
+  if(next===undefined){if(idx>=0)regs.splice(idx,1);}
+  else if(idx>=0){regs[idx].tomado=next;}
+  else{regs.push({date:dateStr,tomado:next});}
+  sv(K.emocional,d);renderEmocional();
+}
+
+function buildCalGym(entries){
+  const now=new Date();const year=now.getFullYear();const month=now.getMonth();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const firstDay=(new Date(year,month,1).getDay()+6)%7;
+  const todayD=now.getDate();
+  // construir mapa de gym del mes
+  const gymMap={};
+  entries.forEach(e=>{
+    const dt=parseDate(e.date);
+    if(dt.getFullYear()===year&&dt.getMonth()===month){
+      gymMap[e.date]=e.gym;
+    }
+  });
+  const dayNames=['L','M','X','J','V','S','D'];
+  let gymDays=0;
+  let html=`<div class="cal-header">${dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join('')}</div><div class="cal-grid">`;
+  for(let e=0;e<firstDay;e++) html+=`<div class="cal-day empty"></div>`;
+  for(let day=1;day<=daysInMonth;day++){
+    const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isFuture=day>todayD;const isToday=day===todayD;
+    let cls='grey',symbol=day;
+    if(isFuture){cls='future';}
+    else if(gymMap[dateStr]===true){cls='green';symbol='✓';gymDays++;}
+    else if(gymMap[dateStr]===false){cls='red';symbol='✗';}
+    const todayCls=isToday?' today':'';
+    const clickable=!isFuture?`onclick="clickCalGym('${dateStr}')"`:'';
+    html+=`<button class="cal-day ${cls}${todayCls}" ${clickable} title="${dateStr}">${symbol}</button>`;
+  }
+  html+='</div>';
+  const metaColor=gymDays>=4?'var(--green)':gymDays>=2?'var(--amber)':'var(--red)';
+  html+=`<div class="cal-adherencia">Gym este mes: <strong style="color:${metaColor}">${gymDays}/4</strong> días meta${gymDays>=4?' ✓ Meta cumplida 🔥':''}</div>`;
+  return html;
+}
+
+function clickCalGym(dateStr){
+  const d=ld(K.fisico);
+  const idx=d.entries.findIndex(e=>e.date===dateStr);
+  if(idx>=0){
+    // ciclo: true → false → null (sin dato = eliminar gym del entry)
+    if(d.entries[idx].gym===true) d.entries[idx].gym=false;
+    else if(d.entries[idx].gym===false) d.entries[idx].gym=null;
+    else d.entries[idx].gym=true;
+  } else {
+    // crear entry mínimo para ese día
+    d.entries.push({date:dateStr,peso:null,sueno:null,cintura:null,pecho:null,gym:true,alcohol:false,desayuno:'',almuerzo:'',cena:''});
+    d.entries.sort((a,b)=>b.date.localeCompare(a.date));
+  }
+  sv(K.fisico,d);renderFisico();
+}
+
+function toggleMed(medIdx,tomado){
+  const d=ld(K.emocional);const today=todayStr();
+  if(!d.medicamentos[medIdx].registros) d.medicamentos[medIdx].registros=[];
+  const idx=d.medicamentos[medIdx].registros.findIndex(r=>r.date===today);
+  if(idx>=0) d.medicamentos[medIdx].registros[idx].tomado=tomado;
+  else d.medicamentos[medIdx].registros.push({date:today,tomado});
+  sv(K.emocional,d);renderEmocional();
+}
+
+function openMedModal(){document.getElementById('med-modal-title').textContent='Nuevo medicamento';document.getElementById('med-edit-idx').value=-1;['med-nombre','med-dosis','med-freq'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal-med').classList.add('open');}
+function openEditMed(i){const d=ld(K.emocional);const m=d.medicamentos[i];document.getElementById('med-modal-title').textContent='Editar medicamento';document.getElementById('med-edit-idx').value=i;document.getElementById('med-nombre').value=m.nombre;document.getElementById('med-dosis').value=m.dosis;document.getElementById('med-freq').value=m.freq;document.getElementById('modal-med').classList.add('open');}
+function saveMed(){
+  const nombre=document.getElementById('med-nombre').value.trim();if(!nombre)return;
+  const d=ld(K.emocional);const idx=parseInt(document.getElementById('med-edit-idx').value);
+  const med={nombre,dosis:document.getElementById('med-dosis').value,freq:document.getElementById('med-freq').value,registros:idx>=0?(d.medicamentos[idx].registros||[]):[]};
+  if(idx>=0) d.medicamentos[idx]=med; else d.medicamentos.push(med);
+  sv(K.emocional,d);closeModal('modal-med');renderEmocional();
+}
+function delMed(i){if(!confirm('¿Eliminar este medicamento?'))return;const d=ld(K.emocional);d.medicamentos.splice(i,1);sv(K.emocional,d);renderEmocional();}
+
+function openCitaModal(){document.getElementById('cita-modal-title').textContent='Nueva cita';document.getElementById('cita-edit-idx').value=-1;['cita-esp','cita-fecha','cita-hora','cita-notas'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal-cita').classList.add('open');}
+function openEditCita(i){const d=ld(K.emocional);const c=d.citas[i];document.getElementById('cita-modal-title').textContent='Editar cita';document.getElementById('cita-edit-idx').value=i;document.getElementById('cita-esp').value=c.especialidad;document.getElementById('cita-fecha').value=c.fecha;document.getElementById('cita-hora').value=c.hora||'';document.getElementById('cita-notas').value=c.notas||'';document.getElementById('modal-cita').classList.add('open');}
+function saveCita(){
+  const esp=document.getElementById('cita-esp').value.trim();if(!esp)return;
+  const d=ld(K.emocional);const idx=parseInt(document.getElementById('cita-edit-idx').value);
+  const cita={especialidad:esp,fecha:document.getElementById('cita-fecha').value,hora:document.getElementById('cita-hora').value,notas:document.getElementById('cita-notas').value.trim()};
+  if(idx>=0) d.citas[idx]=cita; else d.citas.push(cita);
+  sv(K.emocional,d);closeModal('modal-cita');renderEmocional();
+}
+function delCita(i){const d=ld(K.emocional);d.citas.splice(i,1);sv(K.emocional,d);renderEmocional();}
+
+let _emocionesTemp=null;
+function renderEmocionesEditList(){
+  document.getElementById('emo-config-list').innerHTML=_emocionesTemp.map((e,i)=>`
+    <div class="cat-edit-row">
+      <input style="flex:1;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:6px 8px;font-size:13px;outline:none;" value="${e}" id="ec-${i}" oninput="_emocionesTemp[${i}]=this.value">
+      <button class="btn btn-sm btn-danger" onclick="removeEmocion(${i})">×</button>
+    </div>`).join('');
+}
+function toggleEditEmociones(){
+  const view=document.getElementById('emo-config-view'),edit=document.getElementById('emo-config-edit');
+  const isEditing=edit.style.display!=='none';
+  view.style.display=isEditing?'block':'none';edit.style.display=isEditing?'none':'block';
+  if(!isEditing){const d=ld(K.emocional);_emocionesTemp=[...d.emociones];renderEmocionesEditList();}
+  else{_emocionesTemp=null;}
+}
+function addEmocionRow(){_emocionesTemp.push('Nueva');renderEmocionesEditList();}
+function removeEmocion(i){_emocionesTemp.splice(i,1);renderEmocionesEditList();}
+function saveEmociones(){
+  const d=ld(K.emocional);d.emociones=_emocionesTemp.map((_,i)=>document.getElementById(`ec-${i}`).value.trim()).filter(Boolean);
+  sv(K.emocional,d);_emocionesTemp=null;toggleEditEmociones();renderEmocional();
+}
+
+// ===== EXPORT / IMPORT =====
+function toggleExportMenu(){document.getElementById('export-menu').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.export-wrap')) document.getElementById('export-menu').classList.remove('open');});
+
+function exportJSON(){
+  const data={fisico:ld(K.fisico),academia:ld(K.academia),todos:ld(K.todos),finanzas:ld(K.finanzas),emocional:ld(K.emocional),notas:ld(K.notas),exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dashboard_felipe_${todayStr()}.json`;a.click();
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+function exportCSV(){
+  const fisico=ld(K.fisico);const academia=ld(K.academia);const emocional=ld(K.emocional);
+  let csv='Fecha,Tipo,Campo,Valor\n';
+  (fisico?.entries||[]).forEach(e=>{
+    if(e.peso) csv+=`${e.date},Físico,Peso,${e.peso}\n`;
+    if(e.sueno) csv+=`${e.date},Físico,Sueño,${e.sueno}\n`;
+    csv+=`${e.date},Físico,Gym,${e.gym?1:0}\n`;
+    csv+=`${e.date},Físico,Alcohol,${e.alcohol?1:0}\n`;
+    if(e.cintura) csv+=`${e.date},Físico,Cintura,${e.cintura}\n`;
+    if(e.pecho) csv+=`${e.date},Físico,Pecho,${e.pecho}\n`;
+  });
+  (academia?.entries||[]).forEach(e=>{
+    csv+=`${e.date},Academia,Horas,${e.horas}\n`;
+    csv+=`${e.date},Academia,Calidad,${e.calidad}\n`;
+  });
+  (emocional?.entries||[]).forEach(e=>{
+    csv+=`${e.date},Emocional,Satisfacción,${e.satisfaccion}\n`;
+    csv+=`${e.date},Emocional,Energía,${e.energia}\n`;
+    csv+=`${e.date},Emocional,Emociones,"${e.emociones.join(',')}"\n`;
+  });
+  const finanzas=ld(K.finanzas);
+  (finanzas?.ingresos||[]).forEach(i=>csv+=`${i.date},Finanzas,Ingreso-${i.desc},${i.monto}\n`);
+  (finanzas?.variables||[]).forEach(v=>csv+=`${v.date},Finanzas,Variable-${v.cat},${v.monto}\n`);
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dashboard_felipe_${todayStr()}.csv`;a.click();
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+function importJSON(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.fisico) localStorage.setItem(K.fisico,JSON.stringify(data.fisico));
+      if(data.academia) localStorage.setItem(K.academia,JSON.stringify(data.academia));
+      if(data.todos) localStorage.setItem(K.todos,JSON.stringify(data.todos));
+      if(data.finanzas) localStorage.setItem(K.finanzas,JSON.stringify(data.finanzas));
+      if(data.emocional) localStorage.setItem(K.emocional,JSON.stringify(data.emocional));
+      if(data.notas) localStorage.setItem(K.notas,JSON.stringify(data.notas));
+      showToast();renderFisico();
+    }catch{alert('Error al importar. Verificá que sea un archivo JSON válido.');}
+  };
+  reader.readAsText(file);
+}
+
+
+// Toggle label ing-recurrente
+document.getElementById('ing-recurrente').addEventListener('change',function(){
+  document.getElementById('ing-rec-label').textContent=this.checked?'Sí — recurrente':'No';
+});
+// Toggle label nd-balance
+document.getElementById('nd-balance').addEventListener('change',function(){
+  document.getElementById('nd-balance-label').textContent=this.checked?'Sí — resta del balance':'No — solo seguimiento';
+});
+// ===== RESET =====
+function resetTotal(){
+  if(!confirm('⚠️ Esto borrará TODOS los datos del dashboard. ¿Exportaste el JSON primero?')) return;
+  if(!confirm('¿Estás completamente seguro? Esta acción no se puede deshacer.')) return;
+  Object.values(K).forEach(k=>localStorage.removeItem(k));
+  initData();
+  showTab('fisico');
+  showToast();
+  setTimeout(()=>location.reload(),500);
+}
+function resetSeccion(sec){
+  const nombres={fisico:'Físico',academia:'Academia',finanzas:'Finanzas',emocional:'Emocional & Salud'};
+  if(!confirm(`¿Resetear solo la sección "${nombres[sec]}"? Se borrarán todos sus datos.`)) return;
+  if(sec==='fisico'){localStorage.removeItem(K.fisico);initData();renderFisico();}
+  else if(sec==='academia'){localStorage.removeItem(K.academia);localStorage.removeItem(K.todos);initData();renderAcademia();}
+  else if(sec==='finanzas'){localStorage.removeItem(K.finanzas);initData();initMesSel();renderFinanzas();}
+  else if(sec==='emocional'){localStorage.removeItem(K.emocional);initData();renderEmocional();}
+  showToast();
+}
+
+// ===== MODAL UTILS =====
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ===== INIT =====
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('fecha-registro').value=todayStr();
+initData();
+renderFisico();
+renderAcademia();
+initMesSel();
+renderFinanzas();
+renderEmocional();
+</script>
+</body>
+</html>
